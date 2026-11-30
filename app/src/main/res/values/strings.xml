@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مفكرتي المصورة</string>
+
+    <!-- الرئيسية -->
+    <string name="home_title">مفكرتي</string>
+    <string name="home_subtitle">ذكرياتك اليومية، محفوظة على جهازك فقط</string>
+    <string name="search_hint">ابحث في ذكرياتك</string>
+    <string name="search_clear">مسح البحث</string>
+    <plurals name="entry_count">
+        <item quantity="zero">لا ذكريات بعد</item>
+        <item quantity="one">ذكرى واحدة</item>
+        <item quantity="two">ذكرتان</item>
+        <item quantity="few">%1$d ذكريات</item>
+        <item quantity="many">%1$d ذكرى</item>
+        <item quantity="other">%1$d ذكرى</item>
+    </plurals>
+    <plurals name="photo_count">
+        <item quantity="zero">لا صور</item>
+        <item quantity="one">صورة واحدة</item>
+        <item quantity="two">صورتان</item>
+        <item quantity="few">%1$d صور</item>
+        <item quantity="many">%1$d صورة</item>
+        <item quantity="other">%1$d صورة</item>
+    </plurals>
+    <string name="no_results_title">لا نتائج</string>
+    <string name="no_results_body">لم نجد شيئاً مطابقاً لـ «%1$s». جرّب كلمة أخرى.</string>
+    <string name="empty_title">لم تكتب ذكرى بعد</string>
+    <string name="empty_body">اضغط زر الإضافة وسجّل أول لحظة من يومك، بصورة وملاحظة ومزاج.</string>
+    <string name="empty_action">سجّل أول ذكرى</string>
+    <string name="loading">جارٍ التحميل…</string>
+
+    <!-- التبويبات -->
+    <string name="tab_journal">المفكرة</string>
+    <string name="tab_calendar">التقويم</string>
+    <string name="tab_map">الخريطة</string>
+    <string name="tab_stats">الإحصاء</string>
+    <string name="tab_settings">الإعدادات</string>
+
+    <!-- الإضافة والتعديل -->
+    <string name="editor_title_new">ذكرى جديدة</string>
+    <string name="editor_title_edit">تعديل الذكرى</string>
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="title_label">العنوان</string>
+    <string name="title_hint">ماذا حدث اليوم؟</string>
+    <string name="note_label">ملاحظة</string>
+    <string name="note_hint">تفاصيل صغيرة تودّ تذكّرها…</string>
+    <string name="note_optional">اختياري</string>
+    <string name="mood_label">المزاج</string>
+    <string name="date_label">التاريخ</string>
+    <string name="photos_label">الصور</string>
+    <string name="add_entry_short">إضافة ذكرى</string>
+    <string name="add_photo">أضف صورة</string>
+    <string name="photo_from_gallery">من المعرض</string>
+    <string name="photo_from_camera">بالكاميرا</string>
+    <string name="photo_remove">حذف الصورة</string>
+    <string name="photo_add_more">صورة أخرى</string>
+    <string name="photo_limit">الحد الأقصى ٦ صور لكل ذكرى</string>
+    <string name="error_need_content">أضف عنواناً أو صورة واحدة على الأقل</string>
+    <string name="error_save">تعذّر الحفظ، حاول مرة أخرى</string>
+    <string name="error_photo">تعذّر إضافة الصورة</string>
+    <string name="saving">جارٍ الحفظ…</string>
+    <string name="today">اليوم</string>
+    <string name="yesterday">أمس</string>
+    <string name="day_before">اليوم السابق</string>
+    <string name="day_after">اليوم التالي</string>
+    <string name="camera_unavailable">لا يوجد تطبيق كاميرا على الجهاز</string>
+
+    <!-- العرض -->
+    <string name="detail_back">رجوع</string>
+    <string name="detail_no_note">لا توجد ملاحظة لهذه الذكرى.</string>
+    <string name="detail_not_found">هذه الذكرى غير موجودة</string>
+    <string name="photo_of">%1$d من %2$d</string>
+
+    <!-- المزاج -->
+    <string name="mood_happy">سعيد</string>
+    <string name="mood_sad">حزين</string>
+    <string name="mood_excited">متحمس</string>
+    <string name="mood_calm">هادئ</string>
+    <string name="mood_tired">متعب</string>
+    <string name="mood_grateful">ممتن</string>
+    <string name="mood_none">بدون مزاج</string>
+
+    <!-- شاشات قادمة -->
+    <string name="coming_soon">قريباً</string>
+    <string name="coming_soon_phase">المرحلة %1$d</string>
+    <string name="calendar_soon">تقويم شهري بصور مصغّرة لكل يوم سجّلت فيه ذكرى.</string>
+    <string name="map_soon">خريطة لدبابيس ذكرياتك، كل دبوس يحمل صورته.</string>
+    <string name="stats_soon">أيامك المسجّلة، أطول سلسلة، توزيع المزاج، وعدد الأماكن.</string>
+    <string name="settings_soon">التذكير اليومي، القفل بالبصمة، الوضع الداكن، والنسخ الاحتياطي.</string>
+
+    <!-- التعديل والحذف والمشاركة -->
+    <string name="edit">تعديل</string>
+    <string name="delete">حذف</string>
+    <string name="delete_entry">حذف الذكرى</string>
+    <string name="delete_title">حذف هذه الذكرى؟</string>
+    <string name="delete_message">ستُحذف الذكرى وصورها من الجهاز، ولا يمكن التراجع.</string>
+    <string name="share_entry">مشاركة الذكرى</string>
+    <string name="share_chooser">مشاركة عبر</string>
+    <string name="deleted_toast">تم حذف الذكرى</string>
+
+    <!-- التصفية -->
+    <string name="filter">تصفية</string>
+    <string name="filter_title">تصفية الذكريات</string>
+    <string name="filter_mood">المزاج</string>
+    <string name="filter_date">التاريخ</string>
+    <string name="filter_place">المكان</string>
+    <string name="filter_place_hint">اسم المكان…</string>
+    <string name="filter_all">الكل</string>
+    <string name="filter_clear">مسح التصفية</string>
+    <string name="filter_clear_all">مسح الكل</string>
+    <string name="filter_done">تم</string>
+    <string name="filter_active_count">%1$d مُصفّى</string>
+    <string name="date_preset_all">كل التواريخ</string>
+    <string name="date_preset_week">آخر ٧ أيام</string>
+    <string name="date_preset_month">آخر ٣٠ يوماً</string>
+    <string name="date_preset_this_month">هذا الشهر</string>
+    <string name="date_preset_custom">مدى محدّد</string>
+    <string name="range_from">من</string>
+    <string name="range_to">إلى</string>
+    <!-- الموقع والخريطة -->
+    <string name="location_label">الموقع</string>
+    <string name="location_add">إضافة موقع</string>
+    <string name="location_change">تغيير</string>
+    <string name="location_remove">إزالة الموقع</string>
+    <string name="location_current">موقعي الحالي</string>
+    <string name="location_search">البحث بالاسم</string>
+    <string name="location_on_map">اختيار من الخريطة</string>
+    <string name="location_optional">اختياري</string>
+    <string name="location_none">بلا موقع</string>
+    <string name="location_locating">جارٍ تحديد موقعك…</string>
+    <string name="location_failed">تعذّر تحديد الموقع. تأكد من تشغيل GPS وحاول مرة أخرى.</string>
+    <string name="location_permission_title">لماذا نحتاج موقعك؟</string>
+    <string name="location_permission_body">لنُرفق مكان هذه الذكرى فقط. لا يُحفظ أي موقع تلقائياً، ولا يُرسل شيء خارج جهازك، ويمكنك إزالته في أي وقت.</string>
+    <string name="location_permission_denied">لم يُمنح إذن الموقع. يمكنك اختيار المكان من الخريطة أو البحث بالاسم بدلاً من ذلك.</string>
+    <string name="location_open_maps">فتح في تطبيق الخرائط</string>
+    <string name="place_search_hint">ابحث عن مدينة أو مكان…</string>
+    <string name="place_searching">جارٍ البحث…</string>
+    <string name="place_no_results">لم نجد مكاناً بهذا الاسم.</string>
+    <string name="continue_label">متابعة</string>
+    <string name="map_title">خريطة الذكريات</string>
+    <string name="map_subtitle">دبابيس ذكرياتك التي أضفت لها موقعاً</string>
+    <string name="map_empty_title">لا ذكريات على الخريطة بعد</string>
+    <string name="map_empty_body">أضف موقعاً لأي ذكرى من شاشة التعديل، وسيظهر دبوسها هنا بصورتها.</string>
+    <string name="map_offline">تعذّر تحميل الخريطة. تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.</string>
+    <string name="map_retry">إعادة المحاولة</string>
+    <string name="map_attribution">البلاطات: OpenFreeMap · البيانات: OpenStreetMap</string>
+    <string name="map_hint_move">حرّك الخريطة لتحديد المكان</string>
+    <string name="map_confirm">تأكيد الموقع</string>
+    <string name="map_open_entry">فتح الذكرى</string>
+    <string name="no_results_filters">لا توجد ذكريات مطابقة لهذه المعايير. جرّب توسيع التاريخ أو إزالة المزاج.</string>
+
+    <!-- التقويم -->
+    <string name="calendar_today">اليوم</string>
+    <plurals name="calendar_month_entries">
+        <item quantity="zero">لا ذكريات هذا الشهر</item>
+        <item quantity="one">ذكرى واحدة هذا الشهر</item>
+        <item quantity="two">ذكرتان هذا الشهر</item>
+        <item quantity="few">%1$d ذكريات هذا الشهر</item>
+        <item quantity="many">%1$d ذكرى هذا الشهر</item>
+        <item quantity="other">%1$d ذكرى هذا الشهر</item>
+    </plurals>
+    <string name="calendar_empty_day">لا ذكريات في هذا اليوم</string>
+    <string name="calendar_prev_month">الشهر السابق</string>
+    <string name="calendar_next_month">الشهر التالي</string>
+    <string name="calendar_hint">اضغط على أي يوم مسجّل لقراءة ذكرياته</string>
+
+    <!-- الإحصائيات -->
+    <string name="stats_days">أيام مسجّلة</string>
+    <string name="stats_entries">ذكريات</string>
+    <string name="stats_photos">صور</string>
+    <string name="stats_places">أماكن مختلفة</string>
+    <string name="stats_longest_streak">أطول سلسلة</string>
+    <string name="stats_current_streak">السلسلة الحالية</string>
+    <string name="stats_day_unit">يوم</string>
+    <string name="stats_moods_title">توزيع المزاج</string>
+    <string name="stats_activity_title">آخر ١٢ أسبوعاً</string>
+    <string name="stats_top_places">أكثر الأماكن</string>
+    <string name="stats_empty_title">لا أرقام بعد</string>
+    <string name="stats_empty_body">سجّل أول ذكرى، وستظهر هنا أيامك وسلاسلك وتوزيع مزاجك.</string>
+    <plurals name="stats_days_value">
+        <item quantity="zero">لا أيام</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يوماً</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
+    <plurals name="stats_streak_value">
+        <item quantity="zero">لا سلسلة</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يوماً</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
+
+    <!-- الإعدادات -->
+    <string name="settings_appearance">المظهر</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="settings_reminder">التذكير اليومي</string>
+    <string name="settings_reminder_desc">إشعار واحد لطيف يذكّرك بتسجيل يومك</string>
+    <string name="settings_reminder_time">وقت التذكير</string>
+    <string name="settings_privacy">الخصوصية</string>
+    <string name="settings_lock">قفل التطبيق</string>
+    <string name="settings_lock_biometric">بصمة الإصبع</string>
+    <string name="settings_lock_pin">رمز PIN</string>
+    <string name="settings_hide_recents">إخفاء المحتوى في التطبيقات الأخيرة</string>
+    <string name="settings_hide_recents_desc">تمنع لقطة المعاينة — وتمنع لقطات الشاشة داخل التطبيق أيضاً</string>
+    <string name="settings_data">البيانات</string>
+    <string name="settings_backup">نسخ احتياطي</string>
+    <string name="settings_restore">استعادة نسخة</string>
+    <string name="settings_about">حول التطبيق</string>
+    <string name="settings_version">الإصدار %1$s</string>
+    <string name="settings_local_only">كل شيء على جهازك: لا حساب، لا تحليلات، ولا تتبع.</string>
+
+    <!-- القفل -->
+    <string name="lock_title">مفكرتي مقفلة</string>
+    <string name="lock_subtitle">أدخل رمز الدخول للمتابعة</string>
+    <string name="lock_use_biometric">استخدام البصمة</string>
+    <string name="lock_pin_wrong">رمز غير صحيح، حاول مرة أخرى</string>
+    <string name="lock_unlock">فتح</string>
+    <string name="lock_delete">حذف</string>
+    <string name="settings_lock_change_pin">تغيير الرمز</string>
+    <string name="lock_turn_off">إيقاف القفل</string>
+    <string name="lock_set_pin_title">أنشئ رمز الدخول</string>
+    <string name="lock_set_pin_body">٤ أرقام على الأقل. لن يُخزَّن الرمز نفسه، بل بصمته المشفّرة فقط.</string>
+    <string name="lock_confirm_pin_title">أكّد الرمز</string>
+    <string name="lock_pin_mismatch">الرمزان غير متطابقين</string>
+    <string name="lock_pin_short">الرمز قصير جداً</string>
+    <string name="biometric_title">فتح مفكرتي</string>
+    <string name="biometric_subtitle">أكّد بصمتك للمتابعة</string>
+    <string name="biometric_unavailable">البصمة غير متاحة على هذا الجهاز</string>
+
+    <!-- التذكير -->
+    <string name="reminder_channel">التذكير اليومي</string>
+    <string name="reminder_channel_desc">إشعار يومي لتسجيل ذكرى</string>
+    <string name="reminder_title">كيف كان يومك؟</string>
+    <string name="reminder_body">خذ لحظة لتسجيل ذكرى اليوم بصورة أو كلمة.</string>
+    <string name="notification_permission_needed">لمنحك التذكير نحتاج إذن الإشعارات.</string>
+
+    <!-- النسخ الاحتياطي -->
+    <string name="backup_file_name">photojournal-backup.zip</string>
+    <string name="backup_done">تم تصدير %1$d ذكرى</string>
+    <string name="backup_failed">تعذّر التصدير، حاول مرة أخرى</string>
+    <string name="restore_done">تم استيراد %1$d ذكرى</string>
+    <string name="restore_failed">تعذّر الاستيراد، تأكّد من الملف</string>
+    <string name="restore_confirm_title">استعادة نسخة احتياطية؟</string>
+    <string name="restore_confirm_body">ستُضاف ذكريات النسخة إلى ما لديك الآن، ولن يُحذف شيء.</string>
+
+    <!-- الرحلات -->
+    <string name="shelf_title">رحلاتي</string>
+    <string name="scope_general">العام</string>
+    <string name="trip_new">رحلة جديدة</string>
+    <string name="trip_new_title">رحلة جديدة</string>
+    <string name="trip_edit_title">تعديل الرحلة</string>
+    <string name="trip_kicker">رحلة</string>
+    <string name="trip_edit">تعديل</string>
+    <string name="trip_archived">مؤرشفة</string>
+    <string name="trip_name">الاسم</string>
+    <string name="trip_name_hint">المغرب ٢٠٢٥</string>
+    <string name="trip_subtitle_en">سطر إنجليزي</string>
+    <string name="trip_intro">مقدمة الرحلة</string>
+    <string name="trip_intro_hint">كيف كانت الرحلة؟ هذا النص يفتح ملف التصدير.</string>
+    <string name="trip_start">البداية</string>
+    <string name="trip_end">النهاية</string>
+    <string name="trip_cover_pick">اختر صورة الغلاف</string>
+    <string name="trip_archive">أرشفة الرحلة</string>
+    <string name="trip_archive_desc">تُخفى من الرفّ وتتوقف عن الانضمام التلقائي</string>
+    <string name="trip_delete">حذف الرحلة</string>
+    <string name="trip_delete_desc">ذكرياتها تبقى وتعود إلى العام.</string>
+    <string name="trip_delete_confirm">حذف هذه الرحلة؟</string>
+    <string name="trip_delete_confirm_body">ستُحذف الرحلة وغلافها ونصّها، أما ذكرياتها فتعود إلى العام ولا تُفقد.</string>
+    <string name="trip_auto_hint">أي ذكرى داخل مدى الرحلة تنضم إليها تلقائياً.</string>
+    <string name="trip_pick">الرحلة</string>
+    <string name="trip_pick_title">إلى أي رحلة؟</string>
+    <string name="trip_auto_badge">تلقائي</string>
+    <string name="trip_in_progress">أنت في رحلة %1$s</string>
+
+    <plurals name="trip_count">
+        <item quantity="zero">لا رحلات</item>
+        <item quantity="one">رحلة واحدة</item>
+        <item quantity="two">رحلتان</item>
+        <item quantity="few">%d رحلات</item>
+        <item quantity="many">%d رحلة</item>
+        <item quantity="other">%d رحلة</item>
+    </plurals>
+
+    <!-- التصدير -->
+    <string name="export_action">تصدير</string>
+    <string name="export_title">تصدير مجلة</string>
+    <string name="export_scope_trip">الرحلة</string>
+    <string name="export_scope_month">الشهر</string>
+    <string name="export_scope_year">السنة</string>
+    <string name="export_scope_custom">مخصّص</string>
+    <string name="export_summary">%1$d ذكرى · %2$d صورة</string>
+    <string name="export_include_map">خريطة المسار</string>
+    <string name="export_include_stats">الإحصاءات</string>
+    <string name="export_include_notes">الملاحظات</string>
+    <string name="export_map_only_cities">أسماء المدن فقط (بلا إحداثيات)</string>
+    <string name="export_file_name">photojournal-%1$s.html</string>
+    <string name="export_done">تم إنشاء المجلة — افتحها في المتصفح</string>
+    <string name="export_failed">تعذّر إنشاء الملف</string>
+    <string name="export_empty">لا ذكريات في هذا النطاق</string>
+    <string name="export_building">أُجهّز المجلة…</string>
+    <string name="export_open">فتح</string>
+    <string name="export_no_entries_hint">اختر نطاقاً فيه ذكريات.</string>
+    <string name="export_month">الشهر</string>
+    <string name="export_year">السنة</string>
+    <string name="export_include">المحتوى</string>
+    <string name="export_hint">ملف مجلة بتصميم مدونتك — يُفتح ويُطبع</string>
+    <string name="export_prev">السابق</string>
+    <string name="export_next">التالي</string>
+    <string name="trip_empty_title">لا ذكريات في هذه الرحلة بعد</string>
+    <string name="trip_empty_body">أي ذكرى تسجّلها داخل مدى الرحلة تنضم إليها تلقائياً.</string>
+</resources>

@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- صفحة بيضاء بزاوية دائرية تمثّل الذكرى -->
+    <path
+        android:fillColor="#FFF7EF"
+        android:pathData="M35,34h38a7,7 0 0 1 7,7v26a7,7 0 0 1 -7,7h-38a7,7 0 0 1 -7,-7v-26a7,7 0 0 1 7,-7z" />
+    <!-- جبل وصورة داخل الصفحة -->
+    <path
+        android:fillColor="#C98A63"
+        android:pathData="M33,66l11,-13l7,8l6,-7l16,12z" />
+    <path
+        android:fillColor="#A65E3A"
+        android:pathData="M64,45a4,4 0 1 1 -8,0a4,4 0 1 1 8,0z" />
+</vector>

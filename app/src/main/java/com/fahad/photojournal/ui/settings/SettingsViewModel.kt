@@ -1,0 +1,79 @@
+package com.fahad.photojournal.ui.settings
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.fahad.photojournal.data.backup.BackupRunner
+import com.fahad.photojournal.data.reminder.ReminderScheduler
+import com.fahad.photojournal.data.settings.AppSettings
+import com.fahad.photojournal.data.settings.LockType
+import com.fahad.photojournal.data.settings.SettingsRepository
+import com.fahad.photojournal.data.settings.ThemeMode
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+@HiltViewModel
+class SettingsViewModel @Inject constructor(
+    private val repository: SettingsRepository,
+    private val reminderScheduler: ReminderScheduler,
+    private val backupRunner: BackupRunner,
+) : ViewModel() {
+
+    val settings: StateFlow<AppSettings> = repository.settings
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = AppSettings(),
+        )
+
+    /** هل يوجد رمز محفوظ؟ يسمح بالرجوع إليه إن فشلت البصمة. */
+    private val _hasPin = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val hasPin: StateFlow<Boolean> = _hasPin
+
+    init {
+        viewModelScope.launch { _hasPin.value = repository.hasPin() }
+    }
+
+    /** نتيجة النسخ/الاستعادة تأتي من نطاق التطبيق لتبقى بعد إعادة القفل. */
+    val backupResult = backupRunner.result
+    val backupRunning = backupRunner.running
+
+    fun setThemeMode(mode: ThemeMode) = viewModelScope.launch { repository.setThemeMode(mode) }
+
+    /** التشغيل يجدول التذكير فوراً، والإطفاء يلغي العمل المجدول. */
+    fun setReminderEnabled(enabled: Boolean) = viewModelScope.launch {
+        repository.setReminder(enabled)
+        val current = settings.value
+        if (enabled) {
+            reminderScheduler.schedule(current.reminderHour, current.reminderMinute)
+        } else {
+            reminderScheduler.cancel()
+        }
+    }
+
+    fun setReminderTime(hour: Int, minute: Int) = viewModelScope.launch {
+        repository.setReminderTime(hour, minute)
+        if (settings.value.reminderEnabled) reminderScheduler.schedule(hour, minute)
+    }
+
+    fun setLockType(type: LockType) = viewModelScope.launch { repository.setLockType(type) }
+
+    fun setHideInRecents(hide: Boolean) = viewModelScope.launch { repository.setHideInRecents(hide) }
+
+    suspend fun verifyPin(pin: String): Boolean = repository.verifyPin(pin)
+
+    fun savePin(pin: String) = viewModelScope.launch {
+        repository.setPin(pin)
+        repository.setLockType(LockType.PIN)
+        _hasPin.value = true
+    }
+
+    fun exportBackup(uri: android.net.Uri) = backupRunner.export(uri)
+
+    fun importBackup(uri: android.net.Uri) = backupRunner.restore(uri)
+
+    fun consumeBackupResult() = backupRunner.consume()
+}

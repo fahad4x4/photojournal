@@ -1,0 +1,30 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# ── مفتاح التوقيع: لا يُرفع أبداً ─────────────────────────────
+*.jks
+*.keystore
+keystore.properties
+keys/
+
+# ── مخرجات البناء ────────────────────────────────────────────
+build/
+app/build/
+.kotlin/
+*.apk
+*.aab
+*.hprof
+lint-results*.html
+
+# ── نظام وتشغيل ──────────────────────────────────────────────
+*.log
+.env
+.env.*
