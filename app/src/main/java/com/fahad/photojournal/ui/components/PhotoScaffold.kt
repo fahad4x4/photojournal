@@ -40,8 +40,12 @@ import com.fahad.photojournal.ui.theme.PhotoTheme
 import com.fahad.photojournal.ui.theme.PhotoType
 import com.fahad.photojournal.ui.theme.rememberSpring
 
-/** ارتفاع الشريط العلوي المضغوط (بعد شريط الحالة). */
-val TopBarHeight: Dp = 44.dp
+/**
+ * ارتفاع الشريط العلوي المضغوط (بعد شريط الحالة).
+ * ٤٨ = حدّ اللمس الأدنى في Material؛ بأقل من ذلك يُقصّ زر الرجوع عند تفعيل
+ * `minimumInteractiveComponentSize` في Pressable.
+ */
+val TopBarHeight: Dp = 48.dp
 
 /** المساحة المحجوزة أسفل الشاشة (شريط التبويبات + شريط النظام). */
 val LocalBottomSpace = staticCompositionLocalOf { 0.dp }

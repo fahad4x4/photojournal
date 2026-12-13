@@ -97,7 +97,7 @@ interface EntryDao {
         """
         SELECT EXISTS(
             SELECT 1 FROM entries
-            WHERE id != :excludeId AND photoPaths LIKE '%' || :path || '%'
+            WHERE id != :excludeId AND instr(photoPaths, :path) > 0
         )
         """
     )
