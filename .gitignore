@@ -28,3 +28,6 @@ lint-results*.html
 *.log
 .env
 .env.*
+
+# مخرجات محلية (غير مرفوعة): APK وbundle
+/dist/
