@@ -1,6 +1,7 @@
 package com.fahad.photojournal.data.settings
 
 import android.content.Context
+import android.util.Base64
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -10,12 +11,12 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.security.SecureRandom
-import java.util.Base64
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -81,27 +82,21 @@ class DataStoreSettingsRepository @Inject constructor(
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
         val hash = hash(pin, salt)
         context.dataStore.edit {
-            it[KEY_PIN_SALT] = Base64.getEncoder().encodeToString(salt)
-            it[KEY_PIN_HASH] = Base64.getEncoder().encodeToString(hash)
+            it[KEY_PIN_SALT] = Base64.encodeToString(salt, Base64.NO_WRAP)
+            it[KEY_PIN_HASH] = Base64.encodeToString(hash, Base64.NO_WRAP)
         }
     }
 
     override suspend fun hasPin(): Boolean {
-        var exists = false
-        context.dataStore.edit { prefs ->
-            exists = prefs[KEY_PIN_HASH] != null
-        }
-        return exists
+        // قراءة لا كتابة: كان edit يُعيد كتابة الملف بأكمله لمجرد السؤال
+        return context.dataStore.data.first()[KEY_PIN_HASH] != null
     }
 
     override suspend fun verifyPin(pin: String): Boolean {
-        var ok = false
-        context.dataStore.edit { prefs ->
-            val salt = prefs[KEY_PIN_SALT]?.let { Base64.getDecoder().decode(it) } ?: return@edit
-            val expected = prefs[KEY_PIN_HASH]?.let { Base64.getDecoder().decode(it) } ?: return@edit
-            ok = hash(pin, salt).contentEquals(expected)
-        }
-        return ok
+        val prefs = context.dataStore.data.first()
+        val salt = prefs[KEY_PIN_SALT]?.let { Base64.decode(it, Base64.NO_WRAP) } ?: return false
+        val expected = prefs[KEY_PIN_HASH]?.let { Base64.decode(it, Base64.NO_WRAP) } ?: return false
+        return hash(pin, salt).contentEquals(expected)
     }
 
     override suspend fun clearPin() {

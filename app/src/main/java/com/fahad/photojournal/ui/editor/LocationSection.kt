@@ -127,7 +127,7 @@ private fun LocationCard(
     val label = name?.takeIf { it.isNotBlank() }
         ?: listOfNotNull(latitude, longitude)
             .takeIf { it.size == 2 }
-            ?.joinToString("، ") { String.format("%.4f", it) }
+            ?.joinToString("، ") { String.format(java.util.Locale.US, "%.4f", it) }
         ?: stringResource(R.string.location_none)
 
     Row(

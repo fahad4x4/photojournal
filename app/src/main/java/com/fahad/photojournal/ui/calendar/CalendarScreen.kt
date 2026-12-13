@@ -95,7 +95,10 @@ fun CalendarScreen(
     val context = LocalContext.current
     val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottomSpace = LocalBottomSpace.current
-    val today = remember { LocalDate.now() }
+    // «اليوم» مُراقَب لا محسوباً مرة واحدة: كان التاريخ يبقى جامداً عبر منتصف الليل
+    val today by androidx.compose.runtime.produceState(initialValue = LocalDate.now()) {
+        com.fahad.photojournal.domain.time.todayFlow().collect { value = it }
+    }
 
     // اتجاه الحركة يتبع اتجاه التنقّل (يمين↔يسار) فيبقى المعنى المكاني صحيحاً
     var forward by remember { mutableStateOf(true) }

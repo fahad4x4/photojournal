@@ -117,7 +117,8 @@ class ExportViewModel @Inject constructor(
         val current = _state.value
         viewModelScope.launch {
             val entries = when (current.kind) {
-                ScopeKind.TRIP -> repository.getScopeAscending(current.tripId)
+                ScopeKind.TRIP -> repository.getAllOnce().filter { it.tripId == current.tripId }
+                    .sortedWith(compareBy({ it.date }, { it.createdAt }))
                 else -> {
                     val (from, to) = current.scope().dateRange()
                     repository.getRange(from, to)

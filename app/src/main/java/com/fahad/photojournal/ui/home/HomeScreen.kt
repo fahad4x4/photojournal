@@ -195,8 +195,13 @@ fun HomeScreen(
                             } else {
                                 stringResource(R.string.no_results_filters)
                             },
-                                actionLabel = stringResource(R.string.filter_clear),
-                                onAction = viewModel::clearAll,
+                                // إن كان السبب هو كلمة البحث، امسح الكلمة أولاً لا كل المعايير
+                                actionLabel = stringResource(
+                                    if (filter.query.isNotBlank()) R.string.search_clear else R.string.filter_clear,
+                                ),
+                                onAction = {
+                                    if (filter.query.isNotBlank()) viewModel.onQueryChange("") else viewModel.clearFilters()
+                                },
                             )
                         }
                     }

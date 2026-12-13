@@ -61,6 +61,16 @@ class SettingsViewModel @Inject constructor(
 
     fun setLockType(type: LockType) = viewModelScope.launch { repository.setLockType(type) }
 
+    /**
+     * إيقاف القفل نهائياً: يمسح الرمز أيضاً، وإلا بقي رمز قديم فعّالاً
+     * عند إعادة التفعيل لاحقاً — أو بقي التطبيق يطلب رمزاً لا يعرفه صاحبه.
+     */
+    fun disableLock() = viewModelScope.launch {
+        repository.setLockType(LockType.NONE)
+        repository.clearPin()
+        _hasPin.value = false
+    }
+
     fun setHideInRecents(hide: Boolean) = viewModelScope.launch { repository.setHideInRecents(hide) }
 
     suspend fun verifyPin(pin: String): Boolean = repository.verifyPin(pin)

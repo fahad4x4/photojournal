@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.fahad.photojournal.R
 import com.fahad.photojournal.domain.model.DatePreset
 import com.fahad.photojournal.domain.model.EntryFilter
@@ -45,14 +47,18 @@ fun DatePreset.label(): String = stringResource(
     },
 )
 
-/** زر التصفية مع نقطة صغيرة عندما تكون هناك معايير مفعّلة. */
+/** زر التصفية مع شارة عدد صغيرة عندما تكون هناك معايير مفعّلة. */
 @Composable
 fun FilterButton(activeCount: Int, onClick: () -> Unit) {
     val colors = PhotoTheme.colors
     Box {
         GlassIconButton(
             icon = Icons.Rounded.Tune,
-            contentDescription = stringResource(R.string.filter),
+            contentDescription = if (activeCount > 0) {
+                stringResource(R.string.filter_active_count, activeCount)
+            } else {
+                stringResource(R.string.filter)
+            },
             onClick = onClick,
             background = colors.fill,
         )
@@ -61,11 +67,18 @@ fun FilterButton(activeCount: Int, onClick: () -> Unit) {
                 Modifier
                     .align(Alignment.TopEnd)
                     .offset(x = 2.dp, y = (-2).dp)
-                    .size(9.dp)
+                    .defaultMinSize(minWidth = 16.dp, minHeight = 16.dp)
                     .clip(CircleShape)
                     .background(colors.primary)
                     .border(1.5.dp, colors.background, CircleShape),
-            )
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = activeCount.toString(),
+                    style = PhotoType.footnote.copy(fontSize = 9.sp),
+                    color = androidx.compose.ui.graphics.Color.White,
+                )
+            }
         }
     }
 }
@@ -93,6 +106,7 @@ fun ActiveFilterChips(
             RemovableChip(
                 label = stringResource(mood.labelRes),
                 accent = colors.moodColor(mood),
+                selected = true,
                 onRemove = onClearMood,
             )
         }
@@ -100,6 +114,7 @@ fun ActiveFilterChips(
             RemovableChip(
                 label = filter.preset.label(),
                 accent = null,
+                selected = true,
                 onRemove = onClearDate,
             )
         }
@@ -107,6 +122,7 @@ fun ActiveFilterChips(
             RemovableChip(
                 label = filter.place,
                 accent = null,
+                selected = true,
                 onRemove = onClearPlace,
             )
         }
@@ -126,18 +142,24 @@ fun ActiveFilterChips(
 }
 
 @Composable
-private fun RemovableChip(label: String, accent: androidx.compose.ui.graphics.Color?, onRemove: () -> Unit) {
+private fun RemovableChip(
+    label: String,
+    accent: androidx.compose.ui.graphics.Color?,
+    selected: Boolean,
+    onRemove: () -> Unit,
+) {
     val colors = PhotoTheme.colors
     Pressable(
         onClick = onRemove,
         shape = RoundedCornerShape(Radius.pill),
         pressedScale = 0.94f,
+        isSelected = selected,
     ) {
         Row(
             Modifier
                 .clip(RoundedCornerShape(Radius.pill))
                 .background(colors.fill)
-                .padding(start = 10.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+                .padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (accent != null) {
@@ -145,12 +167,13 @@ private fun RemovableChip(label: String, accent: androidx.compose.ui.graphics.Co
                 Spacer(Modifier.width(6.dp))
             }
             Text(text = label, style = PhotoType.footnote, color = colors.textPrimary)
-            Spacer(Modifier.width(5.dp))
+            Spacer(Modifier.width(4.dp))
             Icon(
                 imageVector = Icons.Rounded.Close,
                 contentDescription = stringResource(R.string.filter_clear),
                 tint = colors.textTertiary,
-                modifier = Modifier.size(12.dp),
+                // الإزالة حشوة إضافية حول الأيقونة حتى تكون مساحة لمسها مريحة
+                modifier = Modifier.padding(5.dp).size(12.dp),
             )
         }
     }

@@ -44,8 +44,7 @@ class TripRepositoryImpl @Inject constructor(
         }
 
     override suspend fun activeOn(date: LocalDate): Trip? =
-        dao.observeAll()
-            .first()
+        dao.getAll()
             .map(TripEntity::toDomain)
             .filter { it.contains(date) }
             // لو تداخلت رحلتان، الأقصر مدىً هي المُرادة

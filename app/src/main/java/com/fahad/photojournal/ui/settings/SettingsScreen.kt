@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,7 +51,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahad.photojournal.BuildConfig
 import com.fahad.photojournal.R
@@ -88,6 +91,12 @@ fun SettingsScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val colors = PhotoTheme.colors
     val context = LocalContext.current
+
+    // كل التدفّقات النظامية من هذه الشاشة تنتهي عند العودة، فلم يبقَ أي عدّاد محبوس
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        com.fahad.photojournal.ui.lock.SystemFlow.reset()
+    }
+
     val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottomSpace = LocalBottomSpace.current
 
@@ -101,13 +110,17 @@ fun SettingsScreen(
     val notificationPermission = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { granted ->
-        if (granted) {
+        // على أندرويد ١٣+ قد يُعاد granted=false إذا كان الإذن ممنوحاً سابقاً عبر Group —
+        // نتحقق من الحالة الفعلية بدل الاعتماد على النتيجة وحدها
+        if (granted || NotificationManagerCompat.from(context).areNotificationsEnabled()) {
             viewModel.setReminderEnabled(true)
         } else {
             viewModel.setReminderEnabled(false)
             Toast.makeText(context, R.string.notification_permission_needed, Toast.LENGTH_LONG).show()
         }
     }
+
+    val backupRunning by viewModel.backupRunning.collectAsStateWithLifecycle()
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/zip"),
@@ -154,6 +167,7 @@ fun SettingsScreen(
                 .padding(bottom = bottomSpace + 32.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
+            // عند تفعيل القفل بالرمز تُفتح شاشة الإنشاء؛ نُشير لذلك داخل القسم نفسه
             Text(
                 text = stringResource(R.string.tab_settings),
                 style = PhotoType.largeTitle,
@@ -235,7 +249,7 @@ fun SettingsScreen(
                             checked = settings.lockEnabled,
                             onCheckedChange = { enabled ->
                                 if (enabled) showLockOptions = true
-                                else viewModel.setLockType(LockType.NONE)
+                                else viewModel.disableLock()
                             },
                         )
                     },
@@ -273,8 +287,10 @@ fun SettingsScreen(
                     icon = Icons.Rounded.Backup,
                     showChevron = true,
                     onClick = {
-                        com.fahad.photojournal.ui.lock.SystemFlow.begin()
-                        exportLauncher.launch(context.getString(R.string.backup_file_name))
+                        if (backupRunning) return@GroupedItem
+                        com.fahad.photojournal.ui.lock.SystemFlow.guard {
+                            exportLauncher.launch(context.getString(R.string.backup_file_name))
+                        }
                     },
                 )
                 GroupedDivider()
@@ -283,10 +299,31 @@ fun SettingsScreen(
                     icon = Icons.Rounded.Restore,
                     showChevron = true,
                     onClick = {
-                        com.fahad.photojournal.ui.lock.SystemFlow.begin()
-                        importLauncher.launch(arrayOf("application/zip", "application/octet-stream"))
+                        if (backupRunning) return@GroupedItem
+                        com.fahad.photojournal.ui.lock.SystemFlow.guard {
+                            importLauncher.launch(arrayOf("application/zip", "application/octet-stream"))
+                        }
                     },
                 )
+                if (backupRunning) {
+                    GroupedDivider()
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        androidx.compose.material3.CircularProgressIndicator(
+                            color = colors.primary,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            text = stringResource(R.string.backup_running),
+                            style = PhotoType.footnote,
+                            color = colors.textSecondary,
+                        )
+                    }
+                }
             }
 
             // ---------- حول ----------
@@ -342,7 +379,7 @@ fun SettingsScreen(
             },
             onTurnOff = {
                 showLockOptions = false
-                viewModel.setLockType(LockType.NONE)
+                viewModel.disableLock()
             },
             onDismiss = { showLockOptions = false },
         )
@@ -360,6 +397,7 @@ fun SettingsScreen(
                 pendingRestoreUri = null
             },
             onDismiss = {
+                // كان الإلغاء يترك النافذة مفتوحة بلا ملف، فتُعطَّل الاستعادة حتى مغادرة الشاشة
                 showRestoreConfirm = false
                 pendingRestoreUri = null
             },

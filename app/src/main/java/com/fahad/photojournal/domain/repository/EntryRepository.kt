@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.Flow
 /** مصدر الحقيقة الوحيد للذكريات. */
 interface EntryRepository {
     fun observeEntries(): Flow<List<Entry>>
+    /** كل الصفوف مرة واحدة — لخدمات الخلفية التي لا تحتاج مراقبة. */
+    suspend fun getAllOnce(): List<Entry>
     /** ذكريات نطاق واحد؛ null = العام. */
     fun observeInScope(tripId: Long?): Flow<List<Entry>>
     fun observeFiltered(filter: EntryFilter, tripId: Long?): Flow<List<Entry>>
@@ -20,7 +22,7 @@ interface EntryRepository {
     suspend fun getEntry(id: Long): Entry?
     suspend fun add(entry: Entry): Long
     suspend fun update(entry: Entry)
-    /** كل مسارات الصور المستخدمة حالياً — تُحمي من الحذف حين تتشارك ذكرتان صورة. */
-    suspend fun photoPathsInUse(excludeId: Long = -1L): Set<String>
+    /** هل ما زالت الصورة مستخدمة في ذكرى أخرى؟ — تُحمى من الحذف إن شاركتها ذكرتان. */
+    suspend fun isPhotoPathUsedElsewhere(path: String, excludeId: Long = -1L): Boolean
     suspend fun delete(id: Long)
 }

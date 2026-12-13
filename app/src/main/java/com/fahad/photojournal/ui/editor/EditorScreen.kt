@@ -1,7 +1,10 @@
 package com.fahad.photojournal.ui.editor
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -50,11 +53,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import coil.compose.AsyncImage
 import com.fahad.photojournal.R
 import com.fahad.photojournal.data.media.PhotoFiles
@@ -95,20 +101,29 @@ fun EditorScreen(
     var showTripPicker by remember { mutableStateOf(false) }
     var createTripForEntry by remember { mutableStateOf(false) }
     var showPermissionRationale by remember { mutableStateOf(false) }
+    var showDiscardDialog by remember { mutableStateOf(false) }
     var cameraFile by remember { mutableStateOf<File?>(null) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val locationSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val hasLocationPermission = remember(context) {
-        ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.ACCESS_FINE_LOCATION,
-        ) == PackageManager.PERMISSION_GRANTED
+
+    /**
+     * الإذن حالة متغيّرة لا قيمة محسوبة مرة واحدة: كانت القيمة الثابتة تجعل
+     * «موقعي الحالي» يعيد نافذة الشرح إلى الأبد حتى بعد منح الإذن.
+     */
+    var hasLocationPermission by remember { mutableStateOf(locationGranted(context)) }
+
+    fun refreshPermission() {
+        hasLocationPermission = locationGranted(context)
     }
+
+    /** العودة من إعدادات النظام بعد منح الإذن يجب أن تُرى فوراً. */
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refreshPermission() }
 
     // الإذن يُطلب عند الحاجة فقط: بعد شرح السبب، وعند اختيار "موقعي الحالي"
     val requestLocationPermission = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { granted ->
+        refreshPermission()
         if (granted) viewModel.fetchCurrentLocation() else viewModel.onLocationPermissionDenied()
     }
 
@@ -125,16 +140,37 @@ fun EditorScreen(
     }
 
     LaunchedEffect(state.saved) {
-        if (state.saved) onDone()
+        if (state.saved) {
+            viewModel.deleteRemovedPhotos()
+            onDone()
+        }
+    }
+
+    // خروج بلا حفظ مع تغييرات: نسأل مرة واحدة، ولا نُخفي حواراً عن طريق الخطأ
+    BackHandler(enabled = state.dirty && !state.saved && !state.saving) {
+        showDiscardDialog = true
+    }
+
+    fun leave() {
+        if (state.dirty && !state.saved) {
+            showDiscardDialog = true
+        } else {
+            // ذكرى جديدة فارغة: صورٌ أُضيفت ثم أُلغيت لا تبقى يتيمة خلفها
+            if (!state.isEditing) viewModel.discardSessionPhotos()
+            onBack()
+        }
     }
 
     fun openCamera() {
         val file = viewModel.newCaptureFile()
         cameraFile = file
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-        com.fahad.photojournal.ui.lock.SystemFlow.begin()
-        runCatching { takePicture.launch(uri) }
-            .onFailure { viewModel.discardCapture(file) }
+        runCatching {
+            com.fahad.photojournal.ui.lock.SystemFlow.guard { takePicture.launch(uri) }
+        }.onFailure {
+            com.fahad.photojournal.ui.lock.SystemFlow.end()
+            viewModel.discardCapture(file)
+        }
     }
 
     PhotoScreen(
@@ -144,7 +180,7 @@ fun EditorScreen(
         progress = 0f,
         titleAlwaysVisible = true,
         modifier = modifier,
-        onBack = onBack,
+        onBack = ::leave,
         actions = {
             Pressable(
                 onClick = viewModel::save,
@@ -312,17 +348,21 @@ fun EditorScreen(
                     label = stringResource(R.string.photo_from_gallery),
                 ) {
                     showSourceSheet = false
-                    com.fahad.photojournal.ui.lock.SystemFlow.begin()
-                    pickPhotos.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                    )
+                    com.fahad.photojournal.ui.lock.SystemFlow.guard {
+                        pickPhotos.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                        )
+                    }
                 }
                 SourceRow(
                     icon = Icons.Rounded.CameraAlt,
                     label = stringResource(R.string.photo_from_camera),
                 ) {
                     showSourceSheet = false
-                    runCatching { openCamera() }
+                    runCatching { openCamera() }.onFailure {
+                        // جهاز بلا تطبيق كاميرا: رسالة صريحة بدل زر لا يفعل شيئاً
+                        Toast.makeText(context, R.string.camera_unavailable, Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }
@@ -387,14 +427,33 @@ fun EditorScreen(
             destructive = false,
             onConfirm = {
                 showPermissionRationale = false
-                com.fahad.photojournal.ui.lock.SystemFlow.begin()
-                requestLocationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                com.fahad.photojournal.ui.lock.SystemFlow.guard {
+                    requestLocationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                }
             },
             onDismiss = { showPermissionRationale = false },
         )
     }
+
+    if (showDiscardDialog) {
+        ConfirmDialog(
+            title = stringResource(R.string.editor_discard_title),
+            message = stringResource(R.string.editor_discard_body),
+            confirmLabel = stringResource(R.string.editor_discard_confirm),
+            destructive = true,
+            onConfirm = {
+                showDiscardDialog = false
+                viewModel.discardSessionPhotos()
+                onBack()
+            },
+            onDismiss = { showDiscardDialog = false },
+        )
+    }
 }
 
+private fun locationGranted(context: Context): Boolean =
+    ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
+        PackageManager.PERMISSION_GRANTED
 
 @Composable
 private fun PhotoTile(path: String, onRemove: () -> Unit) {
@@ -417,7 +476,9 @@ private fun PhotoTile(path: String, onRemove: () -> Unit) {
             onClick = onRemove,
             shape = CircleShape,
             pressedScale = 0.85f,
-            modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .touchTargetPadding(target = 48.dp, visual = 24.dp, top = 4.dp, end = 4.dp),
         ) {
             Box(
                 Modifier
@@ -436,6 +497,22 @@ private fun PhotoTile(path: String, onRemove: () -> Unit) {
         }
     }
 }
+
+/**
+ * هدف لمس 48dp حول زر صغير مرسوم أصغر: الخلفية الشفافة توسّع الوصول
+ * دون تغيير حجم ما تراه العين.
+ */
+private fun Modifier.touchTargetPadding(
+    target: Dp,
+    visual: Dp,
+    top: Dp = 0.dp,
+    end: Dp = 0.dp,
+): Modifier = this.padding(
+    start = (target - visual) / 2,
+    top = (target - visual) / 2 + top,
+    end = (target - visual) / 2 + end,
+    bottom = (target - visual) / 2,
+)
 
 @Composable
 private fun AddPhotoTile(importing: Boolean, onAdd: () -> Unit) {

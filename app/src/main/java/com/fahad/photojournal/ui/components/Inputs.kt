@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -26,6 +27,10 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,7 +66,8 @@ fun SearchField(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(44.dp)
+                    // ارتفاع أدنى لا ارتفاع ثابت: لا تُقطع الأسطر العربية المكبّرة
+                    .heightIn(min = 44.dp)
                     .clip(RoundedCornerShape(Radius.field))
                     .background(colors.fill)
                     .padding(horizontal = 12.dp),
@@ -224,6 +230,7 @@ fun DateStepper(
 ) {
     val colors = PhotoTheme.colors
     val today = LocalDate.now()
+    var showPicker by remember { mutableStateOf(false) }
     Row(
         modifier
             .fillMaxWidth()
@@ -238,13 +245,21 @@ fun DateStepper(
             onClick = { onDateChange(date.minusDays(1)) },
             background = androidx.compose.ui.graphics.Color.Transparent,
         )
-        Text(
-            text = Dates.full(date),
-            style = PhotoType.body,
-            color = colors.textPrimary,
-            textAlign = TextAlign.Center,
+        // الضغط على التاريخ يفتح منتقياً كاملاً: التنقّل يوماً بيوم وحده يستنزف الصبر
+        Pressable(
+            onClick = { showPicker = true },
+            shape = RoundedCornerShape(Radius.field),
+            pressedScale = 0.98f,
             modifier = Modifier.weight(1f),
-        )
+        ) {
+            Text(
+                text = Dates.full(date),
+                style = PhotoType.body,
+                color = colors.textPrimary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            )
+        }
         if (date != today) {
             Pressable(
                 onClick = { onDateChange(today) },
@@ -267,6 +282,17 @@ fun DateStepper(
             contentDescription = stringResource(R.string.day_after),
             onClick = { onDateChange(date.plusDays(1)) },
             background = androidx.compose.ui.graphics.Color.Transparent,
+        )
+    }
+
+    if (showPicker) {
+        DatePickerSheet(
+            initial = date,
+            onConfirm = { picked ->
+                showPicker = false
+                onDateChange(picked)
+            },
+            onDismiss = { showPicker = false },
         )
     }
 }

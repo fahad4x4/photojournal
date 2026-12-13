@@ -5,8 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.fahad.photojournal.domain.repository.EntryRepository
 import com.fahad.photojournal.domain.stats.EntryStats
 import com.fahad.photojournal.domain.stats.StatsCalculator
+import com.fahad.photojournal.domain.time.todayFlow
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -24,9 +27,11 @@ class StatsViewModel @Inject constructor(
     fun selectTrip(id: Long?) = scope.select(id)
 
     /** null تعني قيد التحميل. */
-    val stats: StateFlow<EntryStats?> = scope.tripId
-        .flatMapLatest { id -> repository.observeInScope(id) }
-        .map { entries -> StatsCalculator.compute(entries) }
+    val stats: StateFlow<EntryStats?> = combine(
+        scope.tripId.flatMapLatest { id -> repository.observeInScope(id) },
+        // السلاسل والنشاط تعتمد على «اليوم»، فتبدّل التاريخ مساءً يجب أن ينعكس فوراً
+        todayFlow(),
+    ) { entries, today: LocalDate -> StatsCalculator.compute(entries, today) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),

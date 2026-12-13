@@ -1,0 +1,73 @@
+name: ✨ اقتراح ميزة · Feature request
+description: اقترح ميزة أو تحسيناً يناسب طبيعة التطبيق المحلي والخاص.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        نرحّب بالاقتراحات. تذكّر أن التطبيق محلي بالكامل: لا حساب ولا سحابة ولا إعلانات،
+        وأن الخصوصية (خصوصاً الصور والموقع) أولوية قبل أي ميزة جديدة.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: المشكلة أو الحاجة
+      description: "ما الذي يصعب عليك الآن؟ مثلاً: «أريد … لكن لا أستطيع …»."
+      placeholder: "عندما …، أتمنى أن …"
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: الحل المقترح
+      description: صف السلوك الذي تتوقعه، ولو كان تقريبياً.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: بدائل جربتها (اختياري)
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: المجال
+      options:
+        - الواجهة والتفاعل
+        - الصور والمحرّر
+        - البحث والتصفية
+        - التقويم والإحصائيات
+        - الخريطة والموقع
+        - الرحلات
+        - تصدير المجلة
+        - النسخ الاحتياطي والاستعادة
+        - القفل والخصوصية
+        - التذكير اليومي
+        - أخرى
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: سياق إضافي (اختياري)
+      description: لقطات، أمثلة من تطبيقات أخرى، أو تفاصيل تقنية.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: تأكيدات
+      options:
+        - label: بحثت في الاقتراحات المفتوحة ولم أجد نفس الفكرة.
+          required: true
+        - label: الاقتراح متوافق مع بقاء التطبيق محلياً وبلا حساب أو شبكة إلزامية.
+          required: true
+        - label: لا يتضمن الاقتراح بيانات شخصية أو مفاتيح أو كلمات مرور.
+          required: true

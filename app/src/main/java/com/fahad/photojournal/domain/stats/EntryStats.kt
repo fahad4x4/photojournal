@@ -50,12 +50,8 @@ object StatsCalculator {
             .sortedByDescending { it.second }
 
         val places = entries
-            .mapNotNull { it.locationName?.trim()?.takeIf(String::isNotBlank) }
-            .groupingBy { it }
-            .eachCount()
-            .toList()
-            .sortedByDescending { it.second }
-            .take(3)
+            .let { PlaceStats.aggregate(it, take = 3) }
+            .map { it.label to it.count }
 
         return EntryStats(
             totalEntries = entries.size,
@@ -70,11 +66,8 @@ object StatsCalculator {
         )
     }
 
-    /** عدد الأماكن المختلفة فعلياً (لا نكتفي بالثلاثة المعروضة). */
-    private fun placesAll(entries: List<Entry>): Int = entries
-        .mapNotNull { it.locationName?.trim()?.takeIf(String::isNotBlank) }
-        .distinct()
-        .size
+    /** عدد الأماكن المختلفة فعلياً (لا نكتفي بالثلاثة المعروضة)، مع تطبيع الاسم. */
+    private fun placesAll(entries: List<Entry>): Int = PlaceStats.distinctCount(entries)
 
     /** أطول سلسلة أيام متتالية. */
     fun longestStreak(sortedDays: List<LocalDate>): Int {

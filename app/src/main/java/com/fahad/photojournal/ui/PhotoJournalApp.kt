@@ -82,8 +82,17 @@ fun PhotoJournalApp(vm: SettingsViewModel = hiltViewModel()) {
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
+    /**
+     * لا نفتح التطبيق عند تغيّر نوع القفل: كان الانتقال من رمز إلى بصمة يفتحه بلا مصادقة.
+     * الإغلاق يُلغى فقط عند إيقاف القفل تماماً، وأي تفعيل جديد يبدأ مقفلاً.
+     */
     LaunchedEffect(settings.lockType) {
-        if (!settings.lockEnabled) unlocked = true
+        if (!settings.lockEnabled) {
+            unlocked = true
+        } else {
+            unlocked = false
+            usePinInstead = settings.lockType == LockType.PIN
+        }
     }
 
     /**
@@ -140,10 +149,7 @@ fun PhotoJournalApp(vm: SettingsViewModel = hiltViewModel()) {
                         errorText = context.getString(R.string.lock_pin_wrong),
                         verifyPin = { pin -> vm.verifyPin(pin) },
                         onUnlocked = { unlocked = true },
-                        onUseBiometric = {
-                            usePinInstead = false
-                            vm.setLockType(LockType.BIOMETRIC)
-                        },
+                                onUseBiometric = { usePinInstead = false },
                     )
                 }
             }
@@ -154,7 +160,7 @@ fun PhotoJournalApp(vm: SettingsViewModel = hiltViewModel()) {
                 enter = slideInVertically { it } + fadeIn(),
                 exit = slideOutVertically { it } + fadeOut(),
             ) {
-                Box(Modifier.fillMaxSize().background(PhotoThemeSurface())) {
+                Box(Modifier.fillMaxSize().background(photoThemeSurface())) {
                     SetPinScreen(
                         onDone = {
                             settingPin = false
@@ -170,5 +176,5 @@ fun PhotoJournalApp(vm: SettingsViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun PhotoThemeSurface(): Color =
+private fun photoThemeSurface(): Color =
     com.fahad.photojournal.ui.theme.PhotoTheme.colors.background

@@ -50,8 +50,11 @@ class DetailViewModel @Inject constructor(
         viewModelScope.launch {
             val entry = repository.getEntry(entryId)
             if (entry != null) {
-                val shared = repository.photoPathsInUse(excludeId = entryId)
-                photoStore.deleteAll(entry.photoPaths.filterNot { it in shared })
+                // لا نحذف صورة قد تكون مشتركة مع ذكرى أخرى (مثلاً بعد استعادة نسخة)
+                val orphans = entry.photoPaths.filterNot { path ->
+                    repository.isPhotoPathUsedElsewhere(path, excludeId = entryId)
+                }
+                photoStore.deleteAll(orphans)
                 repository.delete(entryId)
             }
             _deleted.value = true

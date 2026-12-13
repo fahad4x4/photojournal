@@ -7,11 +7,24 @@
   <img alt="Compose" src="https://img.shields.io/badge/Jetpack%20Compose-BOM%202024.09-4284F4?logo=jetpackcompose&logoColor=white">
   <img alt="minSdk" src="https://img.shields.io/badge/minSdk-26-3DDC84?logo=android&logoColor=white">
   <img alt="targetSdk" src="https://img.shields.io/badge/targetSdk-35-3DDC84?logo=android&logoColor=white">
-  <img alt="version" src="https://img.shields.io/badge/version-1.1-1E88E5">
+  <img alt="version" src="https://img.shields.io/badge/version-1.2-1E88E5">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
+  <img alt="CI" src="https://github.com/fahad4x4/photojournal/actions/workflows/build.yml/badge.svg">
 </p>
 
 [English](#english) · [العربية](#العربية)
+
+---
+
+## لقطات الشاشة · Screenshots
+
+> اللقطات قيد الالتقاط. مكانها [`docs/screenshots/`](docs/screenshots/) والأسماء المتفق عليها:
+> `home.png` · `editor.png` · `calendar.png` · `stats.png` · `map.png` · `magazine.png` —
+> دليل الالتقاط في [`docs/screenshots/README.md`](docs/screenshots/README.md).
+>
+> *Screenshots are still being captured. They live in [`docs/screenshots/`](docs/screenshots/) under the names
+> `home.png`, `editor.png`, `calendar.png`, `stats.png`, `map.png`, `magazine.png` — see the capture guide in
+> [`docs/screenshots/README.md`](docs/screenshots/README.md).*
 
 ---
 
@@ -24,7 +37,7 @@ A daily journal built around photos rather than text. Each entry holds a photo, 
 | Field | Value |
 |---|---|
 | **Package** | `com.fahad.photojournal` |
-| **Version** | 1.1 (versionCode 2) |
+| **Version** | 1.2 (versionCode 3) |
 | **Min / Target SDK** | 26 (Android 8.0) / 35 |
 | **Stack** | Kotlin 2.0, Jetpack Compose + Material 3 |
 | **Build** | AGP + Gradle 8.7, JDK 17, KSP, Hilt |
@@ -65,6 +78,7 @@ Requires JDK 17 and Android SDK 35.
 export ANDROID_HOME="$HOME/Android/Sdk"
 ./gradlew :app:assembleDebug     # debug build (suffix .debug)
 ./gradlew :app:assembleRelease   # release build (needs keystore.properties)
+./gradlew :app:testDebugUnitTest # unit tests (JVM, no emulator)
 ./gradlew :app:installDebug      # install on a connected device
 ```
 
@@ -83,11 +97,16 @@ Without it the project still compiles; the release APK is simply unsigned.
 
 ### Status
 
-The app is functional end to end: entries, filtering, calendar, statistics, map, trips, magazine export, backup/restore, lock and the daily reminder are all implemented. Remaining work is motion polish, broader RTL and dark-mode testing, and unit tests for the pure calculators.
+The app is functional end to end: entries, filtering, calendar, statistics, map, trips, magazine export, backup/restore, lock and the daily reminder are all implemented. JVM unit tests for the pure calculators, the filter and the text normaliser live in [`app/src/test`](app/src/test) and run with `./gradlew :app:testDebugUnitTest`. GitHub Actions builds the APK and runs the tests on every push and pull request ([`build.yml`](.github/workflows/build.yml)), and publishes a signed APK for `v*` tags ([`release.yml`](.github/workflows/release.yml)). Remaining work is motion polish and broader RTL and dark-mode testing.
 
 ### License
 
 MIT — see [LICENSE](LICENSE). The app name and icons identify this project; forks should ship under a different name.
+
+### Attribution
+
+- **Fonts** — the exported magazine uses **Tajawal** (Arabic) and **Newsreader** (Latin); both are licensed under the SIL Open Font License 1.1, and only the subsets needed for the document are embedded in it.
+- **Map** — rendered with [MapLibre Native for Android](https://maplibre.org/) (BSD 2-Clause). Tiles and style come from [OpenFreeMap](https://openfreemap.org/) (MIT), and the map data is © OpenStreetMap contributors, available under the ODbL 1.0. The required attribution is shown on the map screen.
 
 ---
 
@@ -106,6 +125,7 @@ export ANDROID_HOME=$HOME/Android/Sdk
 export JAVA_HOME="$(dirname $(dirname $(readlink -f $(which java))))"   # JDK 17
 
 ./gradlew :app:assembleDebug            # بناء
+./gradlew :app:testDebugUnitTest        # اختبارات الوحدة (JVM، بلا محاكي)
 ./gradlew :app:installDebug             # تثبيت على الجهاز/المحاكي
 adb shell am start -n com.fahad.photojournal.debug/com.fahad.photojournal.MainActivity
 ```
@@ -171,7 +191,9 @@ com.fahad.photojournal
 - [x] **المرحلة 4** — التقويم الشهري بصور مصغّرة لكل يوم + الإحصائيات (أيام، سلاسل، مزاج، أماكن، نشاط)
 - [x] **المرحلة 5** — التذكير اليومي، القفل (PIN + بصمة)، الإعدادات، النسخ الاحتياطي والاستعادة (zip)
 - [x] **إضافات** — الرحلات كنطاق مستقل، وتصدير «مجلة» قابلة للطباعة في الخلفية
-- [ ] المرحلة 6 — صقل الحركات، واختبار RTL والوضع الداكن، واختبارات وحدات للحسابات الخالصة
+- [x] **اختبارات الوحدة** — `app/src/test`: الحسابات الخالصة، والتصفية، وتطبيع النص (`./gradlew :app:testDebugUnitTest`)
+- [x] **CI** — GitHub Actions: بناء APK وتشغيل الاختبارات عند كل دفع/طلب سحب، ونشر APK موقّع عند وسم `v*` (`.github/workflows/`)
+- [ ] المرحلة 6 — صقل الحركات، واختبار RTL والوضع الداكن
 
 ### كيف تعمل التصفية
 
@@ -219,3 +241,8 @@ WHERE (:query = '' OR title LIKE … OR note LIKE … OR locationName LIKE …)
   قابلة للاختبار وحدها): أيام مسجّلة، عدد الذكريات والصور، أماكن مختلفة، أطول سلسلة، السلسلة الحالية،
   توزيع المزاج بأشرطة ملوّنة، أكثر ٣ أماكن، وخريطة نشاط لآخر ١٢ أسبوعاً (الأحدث على اليمين في RTL).
 - **السلسلة الحالية** تُحسب من اليوم أو أمس، حتى لا تنكسر قبل نهاية اليوم.
+
+### الإسناد
+
+- **الخطوط** — تستخدم «المجلة» المصدَّرة **Tajawal** للعربية و**Newsreader** للإنجليزية، وكلاهما تحت رخصة SIL Open Font License 1.1، ولا تُضمَّن في الملف إلا المجموعة الفرعية اللازمة.
+- **الخريطة** — تُرسم بـ [MapLibre Native for Android](https://maplibre.org/) (رخصة BSD 2-Clause)، والبلاطات والنمط من [OpenFreeMap](https://openfreemap.org/) (رخصة MIT)، وبيانات الخريطة © مساهمو OpenStreetMap تحت رخصة ODbL 1.0. الإسناد المطلوب ظاهر على شاشة الخريطة.

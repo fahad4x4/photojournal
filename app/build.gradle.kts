@@ -22,8 +22,8 @@ android {
         applicationId = "com.fahad.photojournal"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
 
         // نسخة الهاتف فقط: مكتبات MapLibre الأصلية تُضاعف الحجم، ولا حاجة لمعماريات المحاكي
         ndk {
@@ -68,6 +68,10 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = false
     }
 
     // اسم الملف الناتج: photojournal-<الإصدار>.apk (و -debug لنسخة التطوير)
@@ -120,4 +124,8 @@ dependencies {
     implementation(libs.maplibre)
     implementation(libs.maplibre.annotation)
     implementation(libs.play.services.location)
+
+    // اختبارات الوحدة: الحسابات والتطبيع خالصة بلا أندرويد، فتعمل على JVM
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

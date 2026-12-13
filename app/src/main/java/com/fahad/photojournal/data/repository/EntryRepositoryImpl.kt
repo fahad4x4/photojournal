@@ -20,6 +20,9 @@ class EntryRepositoryImpl @Inject constructor(
     override fun observeEntries(): Flow<List<Entry>> =
         dao.observeAll().map { rows -> rows.map(EntryEntity::toDomain) }
 
+    override suspend fun getAllOnce(): List<Entry> =
+        dao.getAll().map(EntryEntity::toDomain)
+
     override fun observeInScope(tripId: Long?): Flow<List<Entry>> =
         dao.observeInScope(tripId).map { rows -> rows.map(EntryEntity::toDomain) }
 
@@ -53,12 +56,8 @@ class EntryRepositoryImpl @Inject constructor(
     override suspend fun update(entry: Entry) =
         dao.update(entry.toEntity(id = entry.id, updatedAt = Instant.now()))
 
-    override suspend fun photoPathsInUse(excludeId: Long): Set<String> =
-        dao.getAll()
-            .asSequence()
-            .filter { it.id != excludeId }
-            .flatMap { it.photoPaths.asSequence() }
-            .toSet()
+    override suspend fun isPhotoPathUsedElsewhere(path: String, excludeId: Long): Boolean =
+        dao.isPhotoPathUsedElsewhere(path, excludeId)
 
     override suspend fun delete(id: Long) = dao.deleteById(id)
 }

@@ -56,7 +56,10 @@ data class EditorUiState(
     val photoError: Boolean = false,
     val saveError: Boolean = false,
     val saved: Boolean = false,
-    val notFound: Boolean = false,
+    /** الصور المُزالة من الشريط تُحذف عند الحفظ فقط، فلا تُفقد ملفات ذكرى قائمة إن أُلغي التعديل. */
+    val removedPhotos: List<String> = emptyList(),
+    /** هل تغيّر أي حقل بعد التحميل؟ — لأجل تأكيد الخروج بلا حفظ. */
+    val dirty: Boolean = false,
 ) {
     val canAddMorePhotos: Boolean get() = photos.size < MAX_PHOTOS
     val hasLocation: Boolean get() = latitude != null && longitude != null
@@ -77,10 +80,17 @@ class EditorViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    private val entryId: Long = savedStateHandle.get<Long>("entryId") ?: 0L
+    /**
+     * معرّف الذكرى حالةً لا ثابتاً: بعد حفظ ذكرى جديدة نصبح في وضع «تعديل» فوراً،
+     * فلا يُعاد إنشاء صف ثانٍ ولا تُعاد كتابة المسودة أثناء التحرير (كان عيباً حرجاً).
+     */
+    private val _entryId = MutableStateFlow(savedStateHandle.get<Long>("entryId") ?: 0L)
 
-    private val _state = MutableStateFlow(EditorUiState(isEditing = entryId > 0L))
+    private val _state = MutableStateFlow(EditorUiState(isEditing = _entryId.value > 0L))
     val state: StateFlow<EditorUiState> = _state.asStateFlow()
+
+    /** الصور الأصلية عند فتح ذكرى موجودة — منها نعرف ما صار يتيماً بعد الحفظ. */
+    private var originalPhotos: List<String> = emptyList()
 
     private var placeSearchJob: Job? = null
 
@@ -100,7 +110,7 @@ class EditorViewModel @Inject constructor(
         }
 
         // الافتراضي للذكرى الجديدة: الرحلة الجارية اليوم، وإلا العام
-        if (entryId == 0L) {
+        if (_entryId.value == 0L) {
             viewModelScope.launch {
                 val active = tripRepository.activeOn(_state.value.date)
                 if (active != null && !tripChosenManually) {
@@ -111,12 +121,11 @@ class EditorViewModel @Inject constructor(
             }
         }
 
-        if (entryId > 0L) {
+        if (_entryId.value > 0L) {
             viewModelScope.launch {
-                val entry = repository.getEntry(entryId)
-                if (entry == null) {
-                    _state.update { it.copy(notFound = true) }
-                } else {
+                val entry = repository.getEntry(_entryId.value)
+                if (entry != null) {
+                    originalPhotos = entry.photoPaths
                     _state.update {
                         it.copy(
                             title = entry.title,
@@ -129,6 +138,7 @@ class EditorViewModel @Inject constructor(
                             latitude = entry.latitude,
                             longitude = entry.longitude,
                             locationName = entry.locationName,
+                            dirty = false,
                         )
                     }
                 }
@@ -150,6 +160,7 @@ class EditorViewModel @Inject constructor(
                                 locationName = name,
                                 locationError = false,
                                 permissionDenied = false,
+                                dirty = true,
                             )
                         }
                     }
@@ -163,19 +174,19 @@ class EditorViewModel @Inject constructor(
     // ---------- النصوص والمزاج ----------
 
     fun onTitleChange(value: String) = _state.update {
-        it.copy(title = value, needContent = false, saveError = false)
+        it.copy(title = value, needContent = false, saveError = false, dirty = true)
     }
 
-    fun onNoteChange(value: String) = _state.update { it.copy(note = value) }
+    fun onNoteChange(value: String) = _state.update { it.copy(note = value, dirty = true) }
 
-    fun onMoodChange(mood: Mood) = _state.update { it.copy(mood = mood) }
+    fun onMoodChange(mood: Mood) = _state.update { it.copy(mood = mood, dirty = true) }
 
     /**
      * تغيير التاريخ يعيد تقييم الرحلة ما دام الاختيار تلقائياً:
      * ذكرى ٢٠ مارس تنتمي لرحلة مارس، وأخرى في ٥ مايو تنتمي للعام.
      */
     fun onDateChange(date: LocalDate) {
-        _state.update { it.copy(date = date) }
+        _state.update { it.copy(date = date, dirty = true) }
         if (tripChosenManually) return
         viewModelScope.launch {
             val active = tripRepository.activeOn(date)
@@ -189,7 +200,7 @@ class EditorViewModel @Inject constructor(
     fun onTripChange(tripId: Long?) {
         tripChosenManually = true
         val title = _state.value.trips.firstOrNull { it.id == tripId }?.title
-        _state.update { it.copy(tripId = tripId, tripTitle = title, tripAuto = false) }
+        _state.update { it.copy(tripId = tripId, tripTitle = title, tripAuto = false, dirty = true) }
     }
 
     /** بعد إنشاء رحلة من داخل المحرّر: ننضم إليها فوراً. */
@@ -197,7 +208,7 @@ class EditorViewModel @Inject constructor(
         tripChosenManually = true
         viewModelScope.launch {
             val trip = tripRepository.getTrip(tripId)
-            _state.update { it.copy(tripId = tripId, tripTitle = trip?.title, tripAuto = true) }
+            _state.update { it.copy(tripId = tripId, tripTitle = trip?.title, tripAuto = true, dirty = true) }
         }
     }
 
@@ -205,22 +216,31 @@ class EditorViewModel @Inject constructor(
 
     fun addPhotos(uris: List<Uri>) {
         if (uris.isEmpty()) return
+        if (_state.value.canAddMorePhotos.not()) return
         viewModelScope.launch {
             _state.update { it.copy(importing = true, photoError = false) }
-            val imported = uris.mapNotNull { photoStore.importFromUri(it) }
+            val room = MAX_PHOTOS - _state.value.photos.size
+            val accepted = uris.take(room)
+            val imported = accepted.mapNotNull { photoStore.importFromUri(it) }
             _state.update { current ->
                 current.copy(
                     photos = (current.photos + imported).take(MAX_PHOTOS),
                     importing = false,
                     photoError = imported.isEmpty(),
+                    dirty = current.dirty || imported.isNotEmpty(),
                 )
             }
+            // لا نستورد ما يتجاوز الحد أصلاً، فلا تُترك ملفات يتيمة
         }
     }
 
     fun newCaptureFile(): File = photoStore.newCaptureFile()
 
     fun addCapturedPhoto(file: File) {
+        if (_state.value.canAddMorePhotos.not()) {
+            viewModelScope.launch { photoStore.delete(file.path) }
+            return
+        }
         viewModelScope.launch {
             _state.update { it.copy(importing = true, photoError = false) }
             val path = photoStore.importCapturedFile(file)
@@ -229,6 +249,7 @@ class EditorViewModel @Inject constructor(
                     photos = path?.let { (current.photos + it).take(MAX_PHOTOS) } ?: current.photos,
                     importing = false,
                     photoError = path == null,
+                    dirty = current.dirty || path != null,
                 )
             }
         }
@@ -239,8 +260,16 @@ class EditorViewModel @Inject constructor(
     }
 
     fun removePhoto(path: String) {
-        _state.update { it.copy(photos = it.photos - path) }
-        viewModelScope.launch { photoStore.delete(path) }
+        _state.update { current ->
+            val isNew = path !in originalPhotos
+            current.copy(
+                photos = current.photos - path,
+                // صورة أُضيفت في هذه الجلسة فقط: تُحذف الآن. وصورة الذكرى الأصلية تُحذف عند الحفظ.
+                removedPhotos = if (isNew) current.removedPhotos else current.removedPhotos + path,
+                dirty = true,
+            )
+        }
+        if (path !in originalPhotos) viewModelScope.launch { photoStore.delete(path) }
     }
 
     // ---------- الموقع ----------
@@ -257,6 +286,7 @@ class EditorViewModel @Inject constructor(
                             latitude = point.latitude,
                             longitude = point.longitude,
                             locationName = point.name,
+                            dirty = true,
                         )
                     }
                 }
@@ -276,11 +306,12 @@ class EditorViewModel @Inject constructor(
             locationName = name,
             locationError = false,
             permissionDenied = false,
+            dirty = true,
         )
     }
 
     fun clearLocation() = _state.update {
-        it.copy(latitude = null, longitude = null, locationName = null, locationError = false)
+        it.copy(latitude = null, longitude = null, locationName = null, locationError = false, dirty = true)
     }
 
     fun onPlaceQueryChange(query: String) {
@@ -312,7 +343,7 @@ class EditorViewModel @Inject constructor(
             _state.update { it.copy(saving = true, saveError = false, needContent = false) }
             val now = Instant.now()
             val entry = Entry(
-                id = if (entryId > 0L) entryId else 0L,
+                id = _entryId.value,
                 title = current.title.trim().ifBlank { "بدون عنوان" },
                 note = current.note.trim().ifBlank { null },
                 photoPaths = current.photos,
@@ -326,13 +357,44 @@ class EditorViewModel @Inject constructor(
                 longitude = current.longitude,
             )
             runCatching {
-                if (entryId > 0L) repository.update(entry) else repository.add(entry)
+                if (_entryId.value > 0L) {
+                    repository.update(entry)
+                    _entryId.value
+                } else {
+                    val newId = repository.add(entry)
+                    // من هذه اللحظة نحن في وضع التعديل: أي حفظ لاحق يحدّث الصف نفسه
+                    _entryId.value = newId
+                    savedStateHandle["entryId"] = newId
+                    newId
+                }
             }.onSuccess {
-                _state.update { it.copy(saving = false, saved = true) }
+                originalPhotos = current.photos
+                _state.update {
+                    it.copy(saving = false, saved = true, isEditing = true, dirty = false, removedPhotos = emptyList())
+                }
             }.onFailure {
                 _state.update { it.copy(saving = false, saveError = true) }
             }
         }
+    }
+
+    /** يُستدعى بعد أن يغلق الشاشة — يحذف الصور التي أزالها المستخدم ثم حفظ. */
+    fun deleteRemovedPhotos() {
+        val orphans = _state.value.removedPhotos.filterNot { it in _state.value.photos }
+        if (orphans.isEmpty()) return
+        _state.update { it.copy(removedPhotos = emptyList()) }
+        viewModelScope.launch { photoStore.deleteAll(orphans) }
+    }
+
+    /**
+     * مغادرة بلا حفظ: تُحذف صور هذه الجلسة وحدها (المضافة بعد الفتح)،
+     * ولا تُمسّ صور الذكرى الأصلية أبداً — كانت تُحذف فور الإزالة من الشريط.
+     */
+    fun discardSessionPhotos() {
+        val toDelete = _state.value.photos.filterNot { it in originalPhotos } + _state.value.removedPhotos
+        if (toDelete.isEmpty()) return
+        _state.update { it.copy(removedPhotos = emptyList()) }
+        viewModelScope.launch { photoStore.deleteAll(toDelete.distinct()) }
     }
 
     companion object {

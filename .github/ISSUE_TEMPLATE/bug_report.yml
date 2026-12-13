@@ -1,0 +1,101 @@
+name: 🐞 بلاغ خطأ · Bug report
+description: أبلغ عن خطأ في التطبيق — واجهة، بيانات، خريطة، تصدير، نسخ احتياطي أو قفل.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        شكراً لمساعدتك في تحسين «مفكرتي المصورة».
+        املأ الحقول التالية بدقّة، ولا تُدرج بيانات شخصية أو صوراً خاصة بك.
+        ❗ لا تفتح بلاغاً علنياً لثغرة أمنية — راجع [SECURITY.md](../../SECURITY.md).
+
+  - type: input
+    id: app_version
+    attributes:
+      label: إصدار التطبيق
+      description: تجده في الإعدادات ← حول، أو من اسم ملف الـ APK.
+      placeholder: "1.2 (versionCode 3)"
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: نوع الجهاز
+      placeholder: "Pixel 7a · Galaxy S23 · …"
+    validations:
+      required: true
+
+  - type: input
+    id: android_version
+    attributes:
+      label: إصدار أندرويد
+      placeholder: "Android 14 (API 34)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: موضع المشكلة
+      options:
+        - الرئيسية أو البحث
+        - المحرّر أو الصورة
+        - التقويم أو الإحصائيات
+        - الخريطة أو الموقع
+        - الرحلات
+        - تصدير المجلة
+        - النسخ الاحتياطي والاستعادة
+        - القفل أو البصمة
+        - التذكير اليومي
+        - أخرى
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: خطوات إعادة المشكلة
+      description: خطوات دقيقة يمكن تكرارها.
+      placeholder: |
+        1. افتح …
+        2. اضغط …
+        3. …
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: السلوك المتوقع
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: السلوك الفعلي
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: سجلّ logcat أو لقطات شاشة (اختياري)
+      description: لا تُرفق صوراً شخصية أو ملفات نسخ احتياطي حقيقية.
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: تأكيدات
+      options:
+        - label: بحثت في البلاغات المفتوحة والمغلقة ولم أجد نفس المشكلة.
+          required: true
+        - label: البلاغ على أحدث إصدار، أو ذكرت الإصدار الذي حدثت فيه المشكلة.
+          required: true
+        - label: لا يتضمن البلاغ بيانات شخصية أو مفاتيح أو كلمات مرور.
+          required: true

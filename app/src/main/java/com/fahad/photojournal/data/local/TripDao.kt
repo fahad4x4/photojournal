@@ -23,6 +23,10 @@ interface TripDao {
     @Query("SELECT * FROM trips WHERE id = :id")
     suspend fun getById(id: Long): TripEntity?
 
+    /** قراءة واحدة غير مُراقَبة — للانضمام التلقائي في المحرّر. */
+    @Query("SELECT * FROM trips ORDER BY archived ASC, startDay DESC, createdAt DESC")
+    suspend fun getAll(): List<TripEntity>
+
     @Query("SELECT * FROM trips WHERE id = :id")
     fun observeById(id: Long): Flow<TripEntity?>
 

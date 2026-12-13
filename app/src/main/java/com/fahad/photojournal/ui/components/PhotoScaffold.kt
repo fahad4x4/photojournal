@@ -159,7 +159,7 @@ fun GlassIconButton(
     ) {
         Box(
             Modifier
-                .size(36.dp)
+                .size(40.dp)
                 .clip(CircleShape)
                 .background(background),
             contentAlignment = Alignment.Center,
@@ -168,7 +168,7 @@ fun GlassIconButton(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 tint = tint,
-                modifier = Modifier.size(19.dp),
+                modifier = Modifier.size(20.dp),
             )
         }
     }

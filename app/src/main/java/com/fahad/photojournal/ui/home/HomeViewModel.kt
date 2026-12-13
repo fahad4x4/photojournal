@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -50,16 +52,26 @@ class HomeViewModel @Inject constructor(
         list.firstOrNull { it.id == id }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    @OptIn(FlowPreview::class)
-    val entries: StateFlow<List<Entry>?> = combine(_filter, tripId) { filter, id -> filter to id }
-        // نؤجّل البحث النصي قليلاً حتى لا يُستعلم مع كل حرف
-        .debounce { (filter, _) -> if (filter.query.isBlank()) 0L else 200L }
-        .flatMapLatest { (current, id) -> repository.observeFiltered(current, id) }
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    val entries: StateFlow<List<Entry>?> = run {
+        // النص يُؤجَّل ٢٠٠ مللي ثانية، أما المزاج/التاريخ/المكان والنطاق فتستجيب فوراً
+        val queryDebounced = _filter
+            .map { it.query }
+            .debounce { query -> if (query.isBlank()) 0L else DEBOUNCE_QUERY_MS }
+            .distinctUntilChanged()
+        combine(queryDebounced, _filter, tripId) { _, filter, id -> filter to id }
+            // نتيجة البحث تُعلَّق أثناء الكتابة حتى لا تختفي البطاقات كلَّ حرف (وميض)
+            .flatMapLatest { (current, id) -> repository.observeFiltered(current, id) }
+    }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = null,
         )
+
+    private companion object {
+        const val DEBOUNCE_QUERY_MS = 200L
+    }
 
     fun onQueryChange(value: String) = _filter.update { it.copy(query = value) }
 

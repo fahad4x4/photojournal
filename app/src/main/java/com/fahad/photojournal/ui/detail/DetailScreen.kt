@@ -198,6 +198,22 @@ private fun DetailContent(
                         }
                     }
                     if (entry.photoPaths.size > 1) {
+                        // عدّاد الصور: النقاط وحدها لا تخبرك أين أنت من المجموعة
+                        Text(
+                            text = stringResource(
+                                R.string.photo_of,
+                                pagerState.currentPage + 1,
+                                entry.photoPaths.size,
+                            ),
+                            style = PhotoType.footnote,
+                            color = Color.White.copy(alpha = 0.92f),
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(top = 12.dp, end = 14.dp)
+                                .clip(RoundedCornerShape(Radius.pill))
+                                .background(Color.Black.copy(alpha = 0.35f))
+                                .padding(horizontal = 8.dp, vertical = 3.dp),
+                        )
                         Row(
                             Modifier
                                 .align(Alignment.BottomCenter)

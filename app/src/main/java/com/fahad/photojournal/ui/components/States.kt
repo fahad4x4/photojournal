@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,7 +21,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.fahad.photojournal.ui.theme.PhotoTheme
 import com.fahad.photojournal.ui.theme.PhotoType
-import com.fahad.photojournal.ui.theme.Radius
 
 /** حالة فارغة: أيقونة هادئة، عنوان، شرح، وزر اختياري. */
 @Composable
@@ -74,48 +72,5 @@ fun EmptyState(
             Spacer(Modifier.height(22.dp))
             PillButton(text = actionLabel, onClick = onAction)
         }
-    }
-}
-
-/** بطاقة "قريباً" لشاشات المراحل القادمة — صريحة بدل شاشة فارغة غامضة. */
-@Composable
-fun ComingSoonCard(
-    icon: ImageVector,
-    title: String,
-    body: String,
-    phaseLabel: String,
-    modifier: Modifier = Modifier,
-) {
-    val colors = PhotoTheme.colors
-    Column(
-        modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Radius.photo))
-            .background(colors.surface)
-            .padding(20.dp),
-    ) {
-        Box(
-            Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .background(colors.primary.copy(alpha = 0.12f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
-        }
-        Spacer(Modifier.height(14.dp))
-        Text(title, style = PhotoType.sectionTitle, color = colors.textPrimary)
-        Spacer(Modifier.height(6.dp))
-        Text(body, style = PhotoType.bodySecondary, color = colors.textSecondary)
-        Spacer(Modifier.height(14.dp))
-        Text(
-            text = phaseLabel,
-            style = PhotoType.footnote,
-            color = colors.primary,
-            modifier = Modifier
-                .clip(RoundedCornerShape(Radius.pill))
-                .background(colors.primary.copy(alpha = 0.1f))
-                .padding(horizontal = 10.dp, vertical = 4.dp),
-        )
     }
 }

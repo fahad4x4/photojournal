@@ -5,9 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,12 +17,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import com.fahad.photojournal.ui.theme.PhotoTheme
 import com.fahad.photojournal.ui.theme.rememberSpring
 
 /**
  * ضغطة بأسلوب iOS: استجابة فورية على لحظة اللمس (وليس على الإفلات)،
  * تصغير بسيط بزنبرك، وطبقة تعتيم خفيفة بدل الـ ripple.
+ *
+ * تُعلَن لقارئ الشاشة كزر (role = Button)، وحالة الاختيار تُعلَن عبر [isSelected]
+ * لأن الرقاقات والمنتقي لا تنقل أنها «مختارة» بغير اللون.
  */
 @Composable
 fun Pressable(
@@ -31,6 +39,9 @@ fun Pressable(
     enabled: Boolean = true,
     shape: Shape = RectangleShape,
     pressedScale: Float = 0.965f,
+    /** null = بدون إعلان اختيار. */
+    isSelected: Boolean? = null,
+    selectedLabel: String? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -51,6 +62,15 @@ fun Pressable(
 
     Box(
         modifier = modifier
+            // حدّ لمس 48dp حتى لو كان المرسوم أصغر (أيقونات الأشرطة والرقاقات الصغيرة)
+            .minimumInteractiveComponentSize()
+            .semantics {
+                role = Role.Button
+                if (isSelected != null) {
+                    selected = isSelected
+                    if (selectedLabel != null) stateDescription = selectedLabel
+                }
+            }
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale

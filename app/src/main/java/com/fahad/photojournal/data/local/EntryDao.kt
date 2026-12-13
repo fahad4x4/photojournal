@@ -88,4 +88,18 @@ interface EntryDao {
 
     @Query("SELECT COUNT(*) FROM entries")
     suspend fun count(): Int
+
+    /**
+     * هل تُستخدم هذه الصورة في أي ذكرى أخرى؟ يُستخدم عند الحذف بدل قراءة كل الصفوف
+     * في الذاكرة، فتبقى التكلفة على قاعدة البيانات وحدها.
+     */
+    @Query(
+        """
+        SELECT EXISTS(
+            SELECT 1 FROM entries
+            WHERE id != :excludeId AND photoPaths LIKE '%' || :path || '%'
+        )
+        """
+    )
+    suspend fun isPhotoPathUsedElsewhere(path: String, excludeId: Long): Boolean
 }
