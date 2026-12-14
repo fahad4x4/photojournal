@@ -1,0 +1,45 @@
+#!/bin/sh
+# حارس قبل الالتزام (ونفسه يعمل في CI بـ --all):
+# يمنع دخول مفاتيح التوقيع وكلمات المرور والملفات الحسّاسة إلى مستودع عام.
+# ما يُدفع مرة يبقى في التاريخ؛ حذف الملف لاحقاً لا يمحو محتواه.
+set -eu
+
+if [ "${1:-}" = "--all" ]; then
+  files=$(git ls-files)
+else
+  files=$(git diff --cached --name-only --diff-filter=ACMR)
+fi
+[ -n "$files" ] || exit 0
+
+status=0
+
+# 1) أسماء لا يجوز تتبّعها أبداً
+bad_names=$(printf '%s\n' "$files" | grep -iE \
+  '(^|/)(keystore\.properties|local\.properties|\.env(\..*)?)$|(^|/)keys/|\.(jks|keystore|p12|pfx|apk|aab|zip|db|sqlite|hprof)$' || true)
+if [ -n "$bad_names" ]; then
+  echo "✖ ملفات حسّاسة لا يجوز رفعها:" >&2
+  printf '%s\n' "$bad_names" | sed 's/^/  - /' >&2
+  status=1
+fi
+
+# 2) أسرار داخل الملفات النصية: مفاتيح خاصة وتوكنات معروفة المصدر
+secret_hits=$(
+  printf '%s\n' "$files" | while IFS= read -r f; do
+    [ -f "$f" ] || continue
+    case "$f" in
+      *.ttf|*.woff|*.woff2|*.jar|*.png|*.jpg|*.jpeg|*.webp|*.ico|*.pdf) continue ;;
+    esac
+    grep -nIiE 'BEGIN [A-Z ]*PRIVATE KEY|AIza[0-9A-Za-z_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[0-9A-Za-z-]{10,}|sk-[A-Za-z0-9]{20,}' "$f" 2>/dev/null || true
+  done
+)
+if [ -n "$secret_hits" ]; then
+  echo "✖ أسرار محتملة داخل الملفات:" >&2
+  printf '%s\n' "$secret_hits" | sed 's/^/  - /' >&2
+  status=1
+fi
+
+if [ "$status" -ne 0 ]; then
+  echo "" >&2
+  echo "أزل الملف من التتبّع (git rm --cached <file>) أو أخرِج السرّ من الكود، ثم أعد الالتزام." >&2
+  exit 1
+fi

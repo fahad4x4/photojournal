@@ -12,6 +12,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.stateIn
  * داخل رحلة: بترتيب زمني تصاعدي كي يُرسم المسار بالتتابع الصحيح.
  */
 @HiltViewModel
+@OptIn(ExperimentalCoroutinesApi::class)
 class MapViewModel @Inject constructor(
     repository: EntryRepository,
     tripRepository: TripRepository,

@@ -23,7 +23,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Luggage
 import androidx.compose.material.icons.rounded.Map
-import androidx.compose.material.icons.rounded.Notes
+import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -191,7 +191,7 @@ fun ExportSheet(
             GroupedDivider()
             GroupedItem(
                 title = stringResource(R.string.export_include_notes),
-                icon = Icons.Rounded.Notes,
+                icon = Icons.AutoMirrored.Rounded.Notes,
                 trailing = {
                     ToggleSwitch(checked = state.options.includeNotes, onCheckedChange = { viewModel.toggleNotes() })
                 },

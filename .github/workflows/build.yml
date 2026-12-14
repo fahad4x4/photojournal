@@ -37,6 +37,10 @@ jobs:
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
 
+      # نفس الحارس المحلي: ملف توقيع أو سرّ لا يدخل مستودعاً عاماً
+      - name: Guard against secrets
+        run: sh .githooks/pre-commit --all
+
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 

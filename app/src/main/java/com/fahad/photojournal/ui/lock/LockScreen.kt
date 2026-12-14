@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Backspace
+import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Icon
@@ -225,7 +225,7 @@ private fun NumberPad(
             })
             PadKey(onClick = onDelete) {
                 Icon(
-                    imageVector = Icons.Rounded.Backspace,
+                    imageVector = Icons.AutoMirrored.Rounded.Backspace,
                     contentDescription = stringResource(R.string.lock_delete),
                     tint = colors.textSecondary,
                     modifier = Modifier.size(22.dp),

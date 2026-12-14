@@ -15,8 +15,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,7 +44,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -68,15 +65,13 @@ import com.fahad.photojournal.ui.components.GroupedItem
 import com.fahad.photojournal.ui.components.GroupedSection
 import com.fahad.photojournal.ui.components.LocalBottomSpace
 import com.fahad.photojournal.ui.components.PhotoScreen
-import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import com.fahad.photojournal.ui.components.Pressable
 import com.fahad.photojournal.ui.components.SwitchRow
 import com.fahad.photojournal.ui.components.TopBarHeight
 import com.fahad.photojournal.ui.theme.PhotoTheme
 import com.fahad.photojournal.ui.theme.PhotoType
 import com.fahad.photojournal.ui.theme.Radius
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
  * الإعدادات: المظهر، التذكير اليومي، القفل والخصوصية، والنسخ الاحتياطي.
@@ -280,7 +275,7 @@ fun SettingsScreen(
                 GroupedItem(
                     title = stringResource(R.string.export_title),
                     subtitle = stringResource(R.string.export_hint),
-                    icon = Icons.Rounded.MenuBook,
+                    icon = Icons.AutoMirrored.Rounded.MenuBook,
                     showChevron = true,
                     onClick = { showExport = true },
                 )
@@ -446,9 +441,6 @@ private fun ThemeOption(
         }
     }
 }
-
-/** تنسيق موحّد للساعة (يُستخدم أيضاً في التذكير). */
-val SettingsTimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.forLanguageTag("ar"))
 
 /**
  * اختيار طريقة القفل. نعرض الخيارين دائماً حتى يستطيع المستخدم

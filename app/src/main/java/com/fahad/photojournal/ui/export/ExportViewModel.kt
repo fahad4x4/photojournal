@@ -149,8 +149,17 @@ class ExportViewModel @Inject constructor(
 
     /** اسم الملف المقترح لمنتقي الملفات. */
     fun suggestedName(): String = when (val scope = _state.value.scope()) {
-        is ExportScope.TripScope -> "photojournal-${_state.value.trip?.title?.replace(Regex("\\s+"), "-") ?: "general"}.html"
+        // عنوان الرحلة نص حر: ما فيه من / أو : أو * يُفسد اسم الملف عند الحفظ
+        is ExportScope.TripScope -> "photojournal-${safeFileName(_state.value.trip?.title)}.html"
         is ExportScope.MonthScope -> "photojournal-${scope.year}-${"%02d".format(scope.month)}.html"
         is ExportScope.YearScope -> "photojournal-${scope.year}.html"
     }
+
+    private fun safeFileName(title: String?): String =
+        title.orEmpty()
+            .replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), " ")
+            .replace(Regex("\\s+"), "-")
+            .trim('-')
+            .take(40)
+            .ifBlank { "general" }
 }

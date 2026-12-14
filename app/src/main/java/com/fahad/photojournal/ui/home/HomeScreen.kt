@@ -151,7 +151,8 @@ fun HomeScreen(
                     currentTrip?.let { trip ->
                         TripHeader(
                             trip = trip,
-                            count = entries?.size ?: 0,
+                            // عدد الرحلة كاملاً، وإلا ظهر «٢» فقط لأن تصفية مفعّلة
+                            count = cards.firstOrNull { it.trip.id == trip.id }?.count ?: (entries?.size ?: 0),
                             onEdit = {
                                 editingTrip = trip
                                 showTripSheet = true
