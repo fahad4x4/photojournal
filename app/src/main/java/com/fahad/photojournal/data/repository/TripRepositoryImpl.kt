@@ -33,9 +33,8 @@ class TripRepositoryImpl @Inject constructor(
     }
 
     override suspend fun delete(id: Long) {
-        // الذكريات تعود إلى العام قبل حذف الحاوية
-        dao.releaseEntries(id)
-        dao.deleteById(id)
+        // معاملة واحدة داخل DAO: إعادة الذكريات للعام وحذف الحاوية معاً أو لا شيء
+        dao.deleteAndRelease(id)
     }
 
     override fun observeScopeStats(): Flow<List<ScopeStat>> =

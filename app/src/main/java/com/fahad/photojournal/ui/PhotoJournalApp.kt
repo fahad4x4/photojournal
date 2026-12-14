@@ -27,6 +27,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahad.photojournal.R
+import com.fahad.photojournal.data.settings.AppSettings
 import com.fahad.photojournal.data.settings.LockType
 import com.fahad.photojournal.data.settings.ThemeMode
 import com.fahad.photojournal.ui.lock.BiometricEffect
@@ -37,6 +38,7 @@ import com.fahad.photojournal.ui.lock.SetPinScreen
 import com.fahad.photojournal.ui.lock.biometricAvailable
 import com.fahad.photojournal.ui.settings.SettingsViewModel
 import com.fahad.photojournal.ui.theme.PhotoJournalTheme
+import kotlinx.coroutines.delay
 
 /**
  * بوابة التطبيق:
@@ -47,7 +49,9 @@ import com.fahad.photojournal.ui.theme.PhotoJournalTheme
  */
 @Composable
 fun PhotoJournalApp(vm: SettingsViewModel = hiltViewModel()) {
-    val settings by vm.settings.collectAsStateWithLifecycle()
+    val loaded by vm.settings.collectAsStateWithLifecycle()
+    // القيم الافتراضية للقراءة فقط؛ الرسم محجوب حتى تصل القراءة الحقيقية (loaded != null)
+    val settings = loaded ?: AppSettings()
     val context = LocalContext.current
     val activity = context as? Activity
 
@@ -57,10 +61,22 @@ fun PhotoJournalApp(vm: SettingsViewModel = hiltViewModel()) {
         ThemeMode.DARK -> true
     }
 
-    var unlocked by remember { mutableStateOf(!settings.lockEnabled) }
+    // يبدأ مقفلاً دائماً: القيمة السابقة كانت تُشتق من الإعدادات قبل قراءتها،
+    // فيظهر إطار من الذكريات لمن فعّل القفل قبل أن تُقرأ الإعدادات.
+    var unlocked by remember { mutableStateOf(false) }
     var settingPin by remember { mutableStateOf(false) }
     var biometricAttempt by remember { mutableStateOf(0) }
+    var pinBiometricAttempt by remember { mutableStateOf(0) }
     var usePinInstead by remember { mutableStateOf(false) }
+    /** الرمز أُنشئ للتو من داخل التطبيق: لا نُقفل على صاحبه فوراً. */
+    var pinJustCreated by remember { mutableStateOf(false) }
+    // الاستثناء مؤقت: لو تأخّر وصول الإعدادات يُلغى وحده، فلا يبقى منفذاً لقفل لاحق.
+    LaunchedEffect(pinJustCreated) {
+        if (pinJustCreated) {
+            delay(2_000)
+            pinJustCreated = false
+        }
+    }
     val hasPin by vm.hasPin.collectAsStateWithLifecycle()
 
     // إعادة القفل عند مغادرة التطبيق، وإلغاء القفل عند إطفائه من الإعدادات
@@ -86,12 +102,21 @@ fun PhotoJournalApp(vm: SettingsViewModel = hiltViewModel()) {
      * لا نفتح التطبيق عند تغيّر نوع القفل: كان الانتقال من رمز إلى بصمة يفتحه بلا مصادقة.
      * الإغلاق يُلغى فقط عند إيقاف القفل تماماً، وأي تفعيل جديد يبدأ مقفلاً.
      */
-    LaunchedEffect(settings.lockType) {
-        if (!settings.lockEnabled) {
-            unlocked = true
-        } else {
-            unlocked = false
-            usePinInstead = settings.lockType == LockType.PIN
+    LaunchedEffect(settings.lockType, loaded) {
+        // لا نحسم شيئاً قبل وصول الإعدادات الحقيقية: القيمة الافتراضية «بلا قفل»
+        // كانت تفتح التطبيق في أول تركيب ثم تُغلق فوراً (إطار محتوى مكشوف).
+        if (loaded == null) return@LaunchedEffect
+        when {
+            !settings.lockEnabled -> unlocked = true
+            // فعّل الرمز الآن: صاحبه أمامنا، ولا معنى لطلبه بعد ثانية
+            pinJustCreated -> {
+                pinJustCreated = false
+                unlocked = true
+            }
+            else -> {
+                unlocked = false
+                usePinInstead = settings.lockType == LockType.PIN
+            }
         }
     }
 
@@ -101,7 +126,7 @@ fun PhotoJournalApp(vm: SettingsViewModel = hiltViewModel()) {
      * ولذلك لا يكفي إضافة العلم عند الخروج. نُبقيه ما دام الإعداد مفعّلاً (أو التطبيق مقفلاً)
      * حتى تكون معاينة «التطبيقات الأخيرة» فارغة دائماً. الثمن: تُمنع لقطات الشاشة أيضاً.
      */
-    val secure = settings.hideInRecents || !unlocked
+    val secure = loaded == null || settings.hideInRecents || !unlocked
     DisposableEffect(secure) {
         val window = activity?.window
         if (secure) {
@@ -114,7 +139,10 @@ fun PhotoJournalApp(vm: SettingsViewModel = hiltViewModel()) {
 
     PhotoJournalTheme(darkTheme = dark) {
         Box(Modifier.fillMaxSize().background(if (dark) Color.Black else Color.White)) {
-            if (unlocked || !settings.lockEnabled) {
+            if (loaded == null) {
+                // لا محتوى قبل قراءة الإعدادات: الإطار الأول كان قد يكشف الذكريات قبل القفل
+                Box(Modifier.fillMaxSize())
+            } else if (unlocked || !settings.lockEnabled) {
                 PhotoJournalRoot(onRequestSetPin = { settingPin = true })
             } else {
                 when (settings.lockType) {
@@ -149,9 +177,15 @@ fun PhotoJournalApp(vm: SettingsViewModel = hiltViewModel()) {
                         errorText = context.getString(R.string.lock_pin_wrong),
                         verifyPin = { pin -> vm.verifyPin(pin) },
                         onUnlocked = { unlocked = true },
-                                onUseBiometric = { usePinInstead = false },
+                        // كان المفتاح ميتاً في وضع الرمز: يغيّر علماً لا يُقرأ إلا في وضع البصمة
+                        onUseBiometric = { pinBiometricAttempt++ },
                     )
                 }
+            }
+
+            // اختصار البصمة من وضع الرمز: نافذة نظام مستقلة عن شاشة القفل
+            if (pinBiometricAttempt > 0) {
+                BiometricEffect(enabled = true, attempt = pinBiometricAttempt) { unlocked = true }
             }
 
             // شاشة إنشاء الرمز تظهر فوق كل شيء (لحظة تفعيل القفل من الإعدادات)
@@ -164,6 +198,7 @@ fun PhotoJournalApp(vm: SettingsViewModel = hiltViewModel()) {
                     SetPinScreen(
                         onDone = {
                             settingPin = false
+                            pinJustCreated = true
                             unlocked = true
                         },
                         onCancel = { settingPin = false },

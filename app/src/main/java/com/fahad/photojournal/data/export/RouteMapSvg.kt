@@ -75,7 +75,7 @@ object RouteMapSvg {
                 """<circle cx="${fmt(x)}" cy="${fmt(y)}" r="${if (isFirst || isLast) 15 else 12}" fill="#c05a33" stroke="#f7f2e8" stroke-width="3"/>""",
             )
             markers.append(
-                """<text x="${fmt(x)}" y="${fmt(y + 4.5f)}" text-anchor="middle" font-size="${if (isFirst || isLast) 14 else 12}" font-weight="700" fill="#f7f2e8" font-family="Tajawal, sans-serif">${index + 1}</text>""",
+                """<text x="${fmt(x)}" y="${fmt(y + 4.5f)}" text-anchor="middle" font-size="${if (isFirst || isLast) 14 else 12}" font-weight="700" fill="#f7f2e8" font-family="IBM Plex Sans Arabic, sans-serif">${index + 1}</text>""",
             )
 
             // اسم المكان مرة واحدة لكل مدينة. التوسيط وحده يعمل في RTL وLTR،
@@ -91,7 +91,7 @@ object RouteMapSvg {
                     entry.longitude ?: 0.0,
                 )
                 labels.append(
-                    """<text x="${fmt(x.coerceIn(90f, WIDTH - 90f))}" y="${fmt(if (y < 120f) y + 34 else y - 22)}" text-anchor="middle" font-size="11" fill="#6e6455" font-family="Tajawal, sans-serif">$coords</text>""",
+                    """<text x="${fmt(x.coerceIn(90f, WIDTH - 90f))}" y="${fmt(if (y < 120f) y + 34 else y - 22)}" text-anchor="middle" font-size="11" fill="#6e6455" font-family="IBM Plex Sans Arabic, sans-serif">$coords</text>""",
                 )
             }
 
@@ -99,7 +99,7 @@ object RouteMapSvg {
                 val lx = x.coerceIn(110f, WIDTH - 110f)
                 val ly = if (y < 120f) y + 34 else y - 22
                 labels.append(
-                    """<text x="${fmt(lx)}" y="${fmt(ly)}" text-anchor="middle" font-size="15" fill="#4c4438" stroke="#ece4d7" stroke-width="4" paint-order="stroke" font-family="Tajawal, sans-serif">${escape(place)}</text>""",
+                    """<text x="${fmt(lx)}" y="${fmt(ly)}" text-anchor="middle" font-size="15" fill="#4c4438" stroke="#ece4d7" stroke-width="4" paint-order="stroke" font-family="IBM Plex Sans Arabic, sans-serif">${escape(place)}</text>""",
                 )
             }
         }
@@ -114,8 +114,8 @@ object RouteMapSvg {
             append("""<path d="$path" fill="none" stroke="#c05a33" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round" stroke-linejoin="round"/>""")
             append(markers)
             append(labels)
-            append("""<text x="${fmt(WIDTH / 2)}" y="46" text-anchor="middle" font-size="18" font-weight="800" fill="#191510" font-family="Tajawal, sans-serif">مسار الرحلة</text>""")
-            append("""<text x="${fmt(WIDTH / 2)}" y="70" text-anchor="middle" font-size="13" fill="#6e6455" font-family="Tajawal, sans-serif">${located.size} محطة · بترتيب زمني</text>""")
+            append("""<text x="${fmt(WIDTH / 2)}" y="46" text-anchor="middle" font-size="18" font-weight="800" fill="#191510" font-family="IBM Plex Sans Arabic, sans-serif">مسار الرحلة</text>""")
+            append("""<text x="${fmt(WIDTH / 2)}" y="70" text-anchor="middle" font-size="13" fill="#6e6455" font-family="IBM Plex Sans Arabic, sans-serif">${located.size} محطة · بترتيب زمني</text>""")
             // بوصلة صغيرة في الزاوية اليمنى العليا
             append("""<g transform="translate(${WIDTH - 58}, 54)"><circle r="17" fill="none" stroke="rgba(25,21,16,0.22)"/><path d="M 0 -11 L 4 6 L 0 3 L -4 6 Z" fill="#191510"/></g>""")
             append("</svg>")

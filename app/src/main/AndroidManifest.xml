@@ -10,6 +10,10 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- التذكير اليومي: إشعار محلي واحد، ويُطلب الإذن عند تشغيل التذكير فقط -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- منبّه دقيق ليقع التذكير في ساعته لا بعدها -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- إعادة تسليح التذكير بعد إعادة تشغيل الجهاز -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- القفل بالبصمة -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
@@ -44,6 +48,21 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/provider_paths" />
         </provider>
+        <!-- التذكير: مستقبل المنبّه، ويعيد تسليحه بعد الإقلاع أو تغيّر الوقت/المنطقة -->
+        <receiver
+            android:name=".data.reminder.ReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".data.reminder.ReminderBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

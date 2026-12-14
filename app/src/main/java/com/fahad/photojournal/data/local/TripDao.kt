@@ -3,6 +3,7 @@ package com.fahad.photojournal.data.local
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
@@ -42,6 +43,20 @@ interface TripDao {
 
     @Query("DELETE FROM trips WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    /** استبدال كامل عند الاستعادة. */
+    @Query("DELETE FROM trips")
+    suspend fun clear()
+
+    /**
+     * إعادة الذكريات إلى العام ثم حذف الحاوية، في معاملة واحدة.
+     * لو انقطع التنفيذ بين الخطوتين بقيت ذكريات معلّقة برحلة غير موجودة تختفي من كل النطاقات.
+     */
+    @Transaction
+    suspend fun deleteAndRelease(id: Long) {
+        releaseEntries(id)
+        deleteById(id)
+    }
 
     @Query(
         """

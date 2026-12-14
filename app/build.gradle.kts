@@ -88,6 +88,11 @@ android {
     }
 }
 
+// مخطط Room المرجعي: يُحفظ في المستودع لتُقارن به الترقيات
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -116,7 +121,6 @@ dependencies {
 
     // الإعدادات والتذكير والقفل
     implementation(libs.androidx.datastore.preferences)
-    implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.fragment)
 
@@ -127,5 +131,4 @@ dependencies {
 
     // اختبارات الوحدة: الحسابات والتطبيع خالصة بلا أندرويد، فتعمل على JVM
     testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
 }

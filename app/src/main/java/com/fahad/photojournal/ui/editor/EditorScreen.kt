@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -198,7 +199,9 @@ fun EditorScreen(
         },
     ) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            // imePadding ضروري مع edge-to-edge: "adjustResize" لا يُقلّص النافذة بعد Android 15،
+            // فبدونه يختفي مؤشّر الكتابة تحت لوحة المفاتيح.
+            modifier = Modifier.fillMaxSize().imePadding(),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
@@ -451,9 +454,11 @@ fun EditorScreen(
     }
 }
 
+/** الإذن يكفي أن يكون تقريبياً (COARSE): Android 12+ يتيح منح الموقع التقريبي وحده. */
 private fun locationGranted(context: Context): Boolean =
-    ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
-        PackageManager.PERMISSION_GRANTED
+    listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION).any {
+        ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+    }
 
 @Composable
 private fun PhotoTile(path: String, onRemove: () -> Unit) {

@@ -18,8 +18,11 @@ object Routes {
     const val Stats = "stats"
     const val Settings = "settings"
 
-    const val Editor = "editor?entryId={entryId}"
-    fun editor(entryId: Long? = null): String = "editor?entryId=${entryId ?: 0L}"
+    const val Editor = "editor?entryId={entryId}&tripId={tripId}"
+
+    /** tripId: النطاق المفتوح وقت الإضافة، حتى تنتمي الذكرى للرحلة المعروضة. */
+    fun editor(entryId: Long? = null, tripId: Long? = null): String =
+        "editor?entryId=${entryId ?: 0L}&tripId=${tripId ?: 0L}"
 
     const val Detail = "detail/{entryId}"
     fun detail(entryId: Long): String = "detail/$entryId"

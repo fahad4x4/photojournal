@@ -12,6 +12,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -22,11 +23,15 @@ class SettingsViewModel @Inject constructor(
     private val backupRunner: BackupRunner,
 ) : ViewModel() {
 
-    val settings: StateFlow<AppSettings> = repository.settings
+    /**
+     * null حتى أول قراءة حقيقية من DataStore. البوابة (PhotoJournalApp) لا ترسم شيئاً قبلها،
+     * وكانت القيمة الافتراضية المبكرة تسمح بإطار من المحتوى قبل ظهور شاشة القفل.
+     */
+    val settings: StateFlow<AppSettings?> = repository.settings
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = AppSettings(),
+            started = SharingStarted.Eagerly,
+            initialValue = null,
         )
 
     /** هل يوجد رمز محفوظ؟ يسمح بالرجوع إليه إن فشلت البصمة. */
@@ -35,6 +40,14 @@ class SettingsViewModel @Inject constructor(
 
     init {
         viewModelScope.launch { _hasPin.value = repository.hasPin() }
+        // تسليح ذاتي عند كل فتح للتطبيق: النظام يسقط المنبهات بعد بعض الأحداث
+        // (تحديث التطبيق، تغيير الساعة) ويعيد الرصد هنا بدل أن يبقى التذكير معطلاً بصمت.
+        viewModelScope.launch {
+            val current = repository.settings.first()
+            if (current.reminderEnabled) {
+                reminderScheduler.schedule(current.reminderHour, current.reminderMinute)
+            }
+        }
     }
 
     /** نتيجة النسخ/الاستعادة تأتي من نطاق التطبيق لتبقى بعد إعادة القفل. */
@@ -46,7 +59,7 @@ class SettingsViewModel @Inject constructor(
     /** التشغيل يجدول التذكير فوراً، والإطفاء يلغي العمل المجدول. */
     fun setReminderEnabled(enabled: Boolean) = viewModelScope.launch {
         repository.setReminder(enabled)
-        val current = settings.value
+        val current = settings.value ?: AppSettings()
         if (enabled) {
             reminderScheduler.schedule(current.reminderHour, current.reminderMinute)
         } else {
@@ -56,7 +69,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setReminderTime(hour: Int, minute: Int) = viewModelScope.launch {
         repository.setReminderTime(hour, minute)
-        if (settings.value.reminderEnabled) reminderScheduler.schedule(hour, minute)
+        if (settings.value?.reminderEnabled == true) reminderScheduler.schedule(hour, minute)
     }
 
     fun setLockType(type: LockType) = viewModelScope.launch { repository.setLockType(type) }

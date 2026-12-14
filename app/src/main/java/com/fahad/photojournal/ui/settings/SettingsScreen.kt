@@ -88,7 +88,10 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
-    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    // قد تصل null في أول إطار (قبل قراءة DataStore). لا محتوى خاصاً في هذه الشاشة،
+    // فنرسمها بالقيم الافتراضية بدل تعليق الرسم.
+    val loaded by viewModel.settings.collectAsStateWithLifecycle()
+    val settings = loaded ?: AppSettings()
     val colors = PhotoTheme.colors
     val context = LocalContext.current
 
@@ -390,7 +393,7 @@ fun SettingsScreen(
             title = stringResource(R.string.restore_confirm_title),
             message = stringResource(R.string.restore_confirm_body),
             confirmLabel = stringResource(R.string.settings_restore),
-            destructive = false,
+            destructive = true,
             onConfirm = {
                 showRestoreConfirm = false
                 pendingRestoreUri?.let(viewModel::importBackup)

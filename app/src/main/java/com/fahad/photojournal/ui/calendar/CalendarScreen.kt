@@ -70,6 +70,7 @@ import com.fahad.photojournal.ui.theme.PhotoType
 import com.fahad.photojournal.ui.theme.Radius
 import com.fahad.photojournal.ui.theme.rememberSpring
 import com.fahad.photojournal.ui.util.Dates
+import com.fahad.photojournal.ui.util.dayNumber
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -375,7 +376,7 @@ private fun DayCell(
             }
 
             Text(
-                text = day.date.dayOfMonth.toString(),
+                text = Dates.dayNumber(day.date),
                 style = PhotoType.footnote,
                 color = when {
                     !day.inCurrentMonth -> colors.textTertiary.copy(alpha = 0.35f)

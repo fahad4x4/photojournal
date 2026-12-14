@@ -34,7 +34,7 @@ body {
     margin: 0;
     background: var(--paper);
     color: var(--ink);
-    font-family: 'Tajawal', 'Segoe UI', system-ui, sans-serif;
+    font-family: 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif;
     font-size: 17px;
     line-height: 1.85;
     -webkit-font-smoothing: antialiased;
@@ -71,7 +71,7 @@ img { display: block; max-width: 100%; }
 }
 
 .kicker-en {
-    font-family: 'Newsreader', Georgia, serif;
+    font-family: 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif;
     font-style: italic;
     font-weight: 400;
     letter-spacing: 0.04em;
@@ -129,7 +129,7 @@ img { display: block; max-width: 100%; }
 
 .cover-sub {
     margin: 14px 0 0;
-    font-family: 'Newsreader', Georgia, serif;
+    font-family: 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif;
     font-style: italic;
     font-size: clamp(1.05rem, 2.4vw, 1.4rem);
     color: var(--cream-2);

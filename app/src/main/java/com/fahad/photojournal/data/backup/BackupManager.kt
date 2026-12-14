@@ -2,7 +2,9 @@ package com.fahad.photojournal.data.backup
 
 import android.content.Context
 import android.net.Uri
+import androidx.room.withTransaction
 import com.fahad.photojournal.data.local.EntryDao
+import com.fahad.photojournal.data.local.EntryDatabase
 import com.fahad.photojournal.data.local.EntryEntity
 import com.fahad.photojournal.data.local.TripDao
 import com.fahad.photojournal.data.local.TripEntity
@@ -11,6 +13,7 @@ import com.fahad.photojournal.data.media.PhotoStore
 import com.fahad.photojournal.domain.model.Mood
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
+import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -33,6 +36,7 @@ interface BackupManager {
 @Singleton
 class JsonZipBackupManager @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val database: EntryDatabase,
     private val dao: EntryDao,
     private val tripDao: TripDao,
     private val photoStore: PhotoStore,
@@ -72,13 +76,17 @@ class JsonZipBackupManager @Inject constructor(
         }
     }
 
+    /**
+     * استعادة = استبدال: يُحذف كل ما لدى المستخدم الآن (ذكريات ورحلات وصور) وتُوضع مكانه
+     * محتويات النسخة. الترتيب مقصود: نقرأ الـmanifest ونستخرج الصور ونتحقق أولاً،
+     * فلا يُمحى شيء إن كان الملف تالفاً أو إصداره غير مدعوم.
+     */
     override suspend fun import(source: Uri): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
-            var manifest: JSONObject? = null
             val photosDir = PhotoFiles.photosDir(context)
-            // اسم جديد لكل صورة مستعادة: لا نتشارك ملفاً مع ذكرى موجودة
             val restored = mutableMapOf<String, String>()
-            val thumbsToCreate = mutableListOf<File>()
+            val written = mutableListOf<File>()
+            var manifestText: String? = null
             var totalBytes = 0L
 
             context.contentResolver.openInputStream(source)?.use { stream ->
@@ -86,19 +94,22 @@ class JsonZipBackupManager @Inject constructor(
                     var zipEntry = zip.nextEntry
                     while (zipEntry != null) {
                         when {
-                            zipEntry.name == MANIFEST ->
-                                manifest = JSONObject(zip.readBytes().decodeToString())
+                            zipEntry.name == MANIFEST -> manifestText = zip.readBytes().decodeToString()
 
                             zipEntry.name.startsWith("$PHOTOS_DIR/") && !zipEntry.isDirectory -> {
-                                val original = File(zipEntry.name).name
-                                val fresh = "${java.util.UUID.randomUUID()}.jpg"
-                                val target = File(photosDir, fresh)
-                                target.outputStream().use { output -> totalBytes += zip.copyToCounting(output) }
-                                require(totalBytes <= MAX_RESTORE_BYTES) {
-                                    "النسخة الاحتياطية أكبر من الحد المسموح"
+                                val name = File(zipEntry.name).name
+                                // اسم جديد لكل صورة، ولا تتكرر الصورة المشتركة بين ذكرتين
+                                if (name.isNotBlank() && name !in restored) {
+                                    val target = File(photosDir, "${UUID.randomUUID()}.jpg")
+                                    target.outputStream().use { output ->
+                                        totalBytes += zip.copyToCounting(output)
+                                    }
+                                    require(totalBytes <= MAX_RESTORE_BYTES) {
+                                        "النسخة الاحتياطية أكبر من الحد المسموح"
+                                    }
+                                    written += target
+                                    restored[name] = target.path
                                 }
-                                restored[original] = target.path
-                                thumbsToCreate += target
                             }
                         }
                         zip.closeEntry()
@@ -107,43 +118,45 @@ class JsonZipBackupManager @Inject constructor(
                 }
             } ?: error("تعذّر قراءة الملف")
 
-            thumbsToCreate.forEach { photoStore.ensureThumbnail(it) }
+            try {
+                val payload = manifestText?.let(::JSONObject)
+                    ?: error("الملف ليس نسخة احتياطية صالحة")
+                require(payload.optInt("version", 0) in 1..VERSION) { "إصدار النسخة غير مدعوم" }
 
-            val payload = manifest ?: error("الملف ليس نسخة احتياطية صالحة")
-            // الرحلات أولاً حتى تُعاد معرفاتها الأصلية، فتبقى الذكريات في رحلاتها
-            val tripIdMap = mutableMapOf<Long, Long>()
-            payload.optJSONArray("trips")?.let { trips ->
-                (0 until trips.length()).forEach { index ->
-                    runCatching { trips.getJSONObject(index) }
-                        .onSuccess { json ->
-                            val sourceId = json.optLong("id")
-                            val entity = json.toTripEntity()
-                            val newId = if (sourceId > 0L) tripDao.insert(entity) else 0L
-                            if (newId > 0L) tripIdMap[sourceId] = newId
-                        }
-                }
-            }
-            val array = payload.optJSONArray("entries") ?: JSONArray()
-            val rows = (0 until array.length()).mapNotNull { index ->
-                runCatching { array.getJSONObject(index).toEntity(photosDir, restored, tripIdMap) }.getOrNull()
-            }
-            if (rows.isNotEmpty()) dao.insertAll(rows)
+                val tripsJson = payload.optJSONArray("trips").objects()
+                val entriesJson = payload.optJSONArray("entries").objects()
+                written.forEach { photoStore.ensureThumbnail(it) }
 
-            // أغلفة الرحلات: تُربط بالصور المستعادة
-            payload.optJSONArray("trips")?.let { trips ->
-                (0 until trips.length()).forEach { index ->
-                    runCatching { trips.getJSONObject(index) }
-                        .onSuccess { json ->
-                            val newId = tripIdMap[json.optLong("id")] ?: return@onSuccess
-                            val coverName = File(json.optString("coverPhotoPath")).name
-                            val restoredCover = restored[coverName] ?: return@onSuccess
-                            tripDao.getById(newId)?.let { entity ->
-                                tripDao.update(entity.copy(coverPhotoPath = restoredCover))
-                            }
-                        }
+                database.withTransaction {
+                    // محتوى النسخة يحلّ محل الحالي بالكامل، في معاملة واحدة
+                    dao.clear()
+                    tripDao.clear()
+
+                    val tripIdMap = mutableMapOf<Long, Long>()
+                    tripsJson.forEach { json ->
+                        val sourceId = json.optLong("id")
+                        val newId = tripDao.insert(json.toTripEntity(restored))
+                        if (sourceId > 0L) tripIdMap[sourceId] = newId
+                    }
+                    val rows = entriesJson.map { it.toEntity(restored, tripIdMap) }
+                    if (rows.isNotEmpty()) dao.insertAll(rows)
+                    rows.size
+                }.also {
+                    // الحذف النهائي: كل ملف لم يعد مذكوراً في القاعدة يُمحى بلا رجعة
+                    val keep = restored.values.map { File(it).name }.toSet()
+                    photosDir.listFiles()?.forEach { file -> if (file.name !in keep) file.delete() }
+                    PhotoFiles.thumbsDir(context).listFiles()?.forEach { file ->
+                        if (file.name !in keep) file.delete()
+                    }
                 }
+            } catch (throwable: Throwable) {
+                // فشل قبل الحذف: نمحو ما كُتب من صور النسخة، فتبقى البيانات القديمة كما هي
+                written.forEach { file ->
+                    file.delete()
+                    PhotoFiles.thumbnailOf(context, file.path).delete()
+                }
+                throw throwable
             }
-            rows.size
         }
     }
 
@@ -173,12 +186,13 @@ class JsonZipBackupManager @Inject constructor(
         put("createdAt", createdAt)
     }
 
-    private fun JSONObject.toTripEntity(): TripEntity = TripEntity(
+    /** غلاف الرحلة يُربط بالصورة المستعادة قبل الإدراج، فلا يحتاج تحديثاً لاحقاً. */
+    private fun JSONObject.toTripEntity(restored: Map<String, String>): TripEntity = TripEntity(
         id = 0L,
         title = optString("title").ifBlank { "رحلة" },
         subtitleEn = optString("subtitleEn").takeIf { it.isNotBlank() && it != "null" },
         intro = optString("intro").takeIf { it.isNotBlank() && it != "null" },
-        coverPhotoPath = null,
+        coverPhotoPath = restored[File(optString("coverPhotoPath")).name],
         startDay = optLong("startDay"),
         endDay = optLong("endDay").takeIf { it >= 0 } ?: optLong("startDay"),
         archived = optBoolean("archived", false),
@@ -187,7 +201,6 @@ class JsonZipBackupManager @Inject constructor(
 
     /** نُعيد كتابة مسارات الصور إلى مسار التطبيق الحالي، ونضيف معرّفات جديدة. */
     private fun JSONObject.toEntity(
-        photosDir: File,
         restored: Map<String, String>,
         tripIdMap: Map<Long, Long>,
     ): EntryEntity {
@@ -214,8 +227,7 @@ class JsonZipBackupManager @Inject constructor(
         )
     }
 
-    /** ينسخ مع حساب الحجم، فلا نقبل أرشيفاً يفجّر التخزين. */
-    private fun java.io.InputStream.copyToCounting(output: java.io.OutputStream): Long {
+    /** ينسخ مع حساب الحجم، فلا نقبل أرشيفاً يفجّر التخزين. */    private fun java.io.InputStream.copyToCounting(output: java.io.OutputStream): Long {
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         var total = 0L
         while (true) {
@@ -225,6 +237,12 @@ class JsonZipBackupManager @Inject constructor(
             output.write(buffer, 0, read)
         }
         return total
+    }
+
+/** قراءة مصفوفة قد تكون غائبة أو تحوي عناصر غير صالحة — نتجاهلها بدل إسقاط النسخة كلها. */
+private fun JSONArray?.objects(): List<JSONObject> =
+    (0 until (this?.length() ?: 0)).mapNotNull { index ->
+        runCatching { this!!.getJSONObject(index) }.getOrNull()
     }
 
     private companion object {

@@ -165,7 +165,6 @@ fun SetPinScreen(
                 if (current.length < 8) {
                     current += digit
                     error = null
-                    if (current.length >= 4) commit(current)
                 }
             },
             onDelete = { current = current.dropLast(1) },
@@ -173,7 +172,7 @@ fun SetPinScreen(
 
         Spacer(Modifier.weight(0.6f))
         PillButton(
-            text = stringResource(R.string.lock_unlock),
+            text = stringResource(if (first == null) R.string.continue_label else R.string.save),
             onClick = { commit(current) },
             enabled = current.length >= 4 && !saving,
             modifier = Modifier.fillMaxWidth(),

@@ -11,9 +11,10 @@
 -keep class dagger.hilt.** { *; }
 -keepclasseswithmembernames class * { @javax.inject.Inject <init>(...); }
 
-# ---------- WorkManager ----------
--keep class com.fahad.photojournal.data.reminder.ReminderWorker { *; }
--keep class * extends androidx.work.ListenableWorker { <init>(...); }
+# ---------- التذكير ----------
+# مستقبِلات المنبّه تُبنى من المانيفست، فتُحفظ بأسمائها الكاملة
+-keep class com.fahad.photojournal.data.reminder.ReminderReceiver { *; }
+-keep class com.fahad.photojournal.data.reminder.ReminderBootReceiver { *; }
 
 # ---------- MapLibre (يستخدم JNI وتفكير) ----------
 -keep class org.maplibre.android.** { *; }

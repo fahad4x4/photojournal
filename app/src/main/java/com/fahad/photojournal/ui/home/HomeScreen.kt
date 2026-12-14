@@ -87,7 +87,7 @@ import java.time.LocalDate
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    onAddEntry: () -> Unit,
+    onAddEntry: (Long?) -> Unit,
     onOpenEntry: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
@@ -117,7 +117,7 @@ fun HomeScreen(
         title = stringResource(R.string.app_name),
         progress = progress,
         modifier = modifier,
-        floatingAction = { AddEntryFab(onClick = onAddEntry) },
+        floatingAction = { AddEntryFab(onClick = { onAddEntry(tripId) }) },
     ) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
@@ -216,7 +216,7 @@ fun HomeScreen(
                                 body = stringResource(if (tripId == null) R.string.empty_body else R.string.trip_empty_body),
                                 // زر الإضافة العائم يقوم بالمهمة داخل الرحلة
                                 actionLabel = if (tripId == null) stringResource(R.string.empty_action) else null,
-                                onAction = onAddEntry,
+                                onAction = { onAddEntry(tripId) },
                             )
                         }
                     }

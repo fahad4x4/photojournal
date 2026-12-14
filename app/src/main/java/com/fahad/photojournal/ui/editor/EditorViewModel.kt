@@ -10,6 +10,7 @@ import com.fahad.photojournal.data.media.PhotoStore
 import com.fahad.photojournal.domain.model.Entry
 import com.fahad.photojournal.domain.model.Mood
 import com.fahad.photojournal.domain.model.Trip
+import com.fahad.photojournal.domain.photo.PhotoLifecycle
 import com.fahad.photojournal.domain.repository.EntryRepository
 import com.fahad.photojournal.domain.repository.TripRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -86,6 +87,12 @@ class EditorViewModel @Inject constructor(
      */
     private val _entryId = MutableStateFlow(savedStateHandle.get<Long>("entryId") ?: 0L)
 
+    /**
+     * النطاق المفتوح وقت الضغط على «إضافة»: ذكرى تُكتب داخل رحلة تنتمي إليها.
+     * سالب أو غائب = لم يُحدَّد نطاق، فنعود للانضمام التلقائي بحسب التاريخ.
+     */
+    private val scopeTripId = savedStateHandle.get<Long>("tripId")?.takeIf { it > 0L }
+
     private val _state = MutableStateFlow(EditorUiState(isEditing = _entryId.value > 0L))
     val state: StateFlow<EditorUiState> = _state.asStateFlow()
 
@@ -109,13 +116,18 @@ class EditorViewModel @Inject constructor(
             }
         }
 
-        // الافتراضي للذكرى الجديدة: الرحلة الجارية اليوم، وإلا العام
+        // الافتراضي للذكرى الجديدة: النطاق المفتوح، وإلا الرحلة الجارية اليوم، وإلا العام
         if (_entryId.value == 0L) {
-            viewModelScope.launch {
-                val active = tripRepository.activeOn(_state.value.date)
-                if (active != null && !tripChosenManually) {
-                    _state.update {
-                        it.copy(tripId = active.id, tripTitle = active.title, tripAuto = true)
+            if (scopeTripId != null) {
+                tripChosenManually = true
+                _state.update { it.copy(tripId = scopeTripId, tripAuto = false) }
+            } else {
+                viewModelScope.launch {
+                    val active = tripRepository.activeOn(_state.value.date)
+                    if (active != null && !tripChosenManually) {
+                        _state.update {
+                            it.copy(tripId = active.id, tripTitle = active.title, tripAuto = true)
+                        }
                     }
                 }
             }
@@ -369,8 +381,10 @@ class EditorViewModel @Inject constructor(
                 }
             }.onSuccess {
                 originalPhotos = current.photos
+                // لا نُصفّر removedPhotos هنا: deleteRemovedPhotos يقرأها بعد إغلاق الشاشة،
+                // وكان التصفير المبكر يترك صور الذكرى المحذوفة على القرص بلا صف يشير إليها.
                 _state.update {
-                    it.copy(saving = false, saved = true, isEditing = true, dirty = false, removedPhotos = emptyList())
+                    it.copy(saving = false, saved = true, isEditing = true, dirty = false)
                 }
             }.onFailure {
                 _state.update { it.copy(saving = false, saveError = true) }
@@ -380,7 +394,8 @@ class EditorViewModel @Inject constructor(
 
     /** يُستدعى بعد أن يغلق الشاشة — يحذف الصور التي أزالها المستخدم ثم حفظ. */
     fun deleteRemovedPhotos() {
-        val orphans = _state.value.removedPhotos.filterNot { it in _state.value.photos }
+        val current = _state.value
+        val orphans = PhotoLifecycle.orphansAfterSave(current.removedPhotos, current.photos)
         if (orphans.isEmpty()) return
         _state.update { it.copy(removedPhotos = emptyList()) }
         viewModelScope.launch { photoStore.deleteAll(orphans) }
@@ -391,10 +406,12 @@ class EditorViewModel @Inject constructor(
      * ولا تُمسّ صور الذكرى الأصلية أبداً — كانت تُحذف فور الإزالة من الشريط.
      */
     fun discardSessionPhotos() {
-        val toDelete = _state.value.photos.filterNot { it in originalPhotos } + _state.value.removedPhotos
+        // صور هذه الجلسة فقط. أما removedPhotos فهي صور الذكرى الأصلية وقد أُزيلت من الشريط
+        // بلا حفظ، فالصف ما زال يشير إليها في القاعدة — حذفها هنا كان يُفسد الذكرى المحفوظة.
+        val toDelete = PhotoLifecycle.orphansAfterDiscard(_state.value.photos, originalPhotos)
         if (toDelete.isEmpty()) return
         _state.update { it.copy(removedPhotos = emptyList()) }
-        viewModelScope.launch { photoStore.deleteAll(toDelete.distinct()) }
+        viewModelScope.launch { photoStore.deleteAll(toDelete) }
     }
 
     companion object {

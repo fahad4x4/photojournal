@@ -178,7 +178,7 @@
     <string name="settings_reminder_time">وقت التذكير</string>
     <string name="settings_privacy">الخصوصية</string>
     <string name="settings_lock">قفل التطبيق</string>
-    <string name="settings_lock_biometric">بصمة الإصبع</string>
+    <string name="settings_lock_biometric">بصمة أو رمز الجهاز</string>
     <string name="settings_lock_pin">رمز PIN</string>
     <string name="settings_hide_recents">إخفاء المحتوى في التطبيقات الأخيرة</string>
     <string name="settings_hide_recents_desc">تمنع لقطة المعاينة — وتمنع لقطات الشاشة داخل التطبيق أيضاً</string>
@@ -200,13 +200,13 @@
     <string name="settings_lock_change_pin">تغيير الرمز</string>
     <string name="lock_turn_off">إيقاف القفل</string>
     <string name="lock_set_pin_title">أنشئ رمز الدخول</string>
-    <string name="lock_set_pin_body">٤ أرقام على الأقل. لن يُخزَّن الرمز نفسه، بل بصمته المشفّرة فقط.</string>
+    <string name="lock_set_pin_body">من ٤ إلى ٨ أرقام، ثم اضغط المتابعة. لن يُخزَّن الرمز نفسه، بل بصمته المشفّرة فقط.</string>
     <string name="lock_confirm_pin_title">أكّد الرمز</string>
     <string name="lock_pin_mismatch">الرمزان غير متطابقين</string>
     <string name="lock_pin_short">الرمز قصير جداً</string>
     <string name="biometric_title">فتح مفكرتي</string>
-    <string name="biometric_subtitle">أكّد بصمتك للمتابعة</string>
-    <string name="biometric_unavailable">البصمة غير متاحة على هذا الجهاز</string>
+    <string name="biometric_subtitle">أكّد بصمتك أو رمز جهازك للمتابعة</string>
+    <string name="biometric_unavailable">لا يوجد قفل شاشة على هذا الجهاز. أضف بصمة أو رمزاً من إعدادات النظام ثم عُد.</string>
 
     <!-- التذكير -->
     <string name="reminder_channel">التذكير اليومي</string>
@@ -222,7 +222,7 @@
     <string name="restore_done">تم استيراد %1$d ذكرى</string>
     <string name="restore_failed">تعذّر الاستيراد، تأكّد من الملف</string>
     <string name="restore_confirm_title">استعادة نسخة احتياطية؟</string>
-    <string name="restore_confirm_body">ستُضاف ذكريات النسخة إلى ما لديك الآن، ولن يُحذف شيء.</string>
+    <string name="restore_confirm_body">ستُحذف كل ذكرياتك ورحلاتك الحالية وصورها نهائياً، وتُستبدل بمحتوى النسخة. لا رجوع بعدها.</string>
 
     <!-- الرحلات -->
     <string name="shelf_title">رحلاتي</string>

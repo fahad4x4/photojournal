@@ -8,12 +8,12 @@ enum class LockType { NONE, BIOMETRIC, PIN }
 
 /**
  * كل إعدادات التطبيق في نموذج واحد.
- * الافتراضيات محافظة: لا قفل، تذكير الساعة ٩ مساءً معطّل، وإخفاء المحتوى في «الأخيرة» مفعّل.
+ * الافتراضيات محافظة: لا قفل، وتذكير الساعة ٤ عصراً معطّل، وإخفاء المحتوى في «الأخيرة» مفعّل.
  */
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val reminderEnabled: Boolean = false,
-    val reminderHour: Int = 21,
+    val reminderHour: Int = 16,
     val reminderMinute: Int = 0,
     val lockType: LockType = LockType.NONE,
     val hideInRecents: Boolean = true,

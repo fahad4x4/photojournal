@@ -21,7 +21,7 @@ import javax.inject.Singleton
 /**
  * يبني ملف HTML واحداً مستقلاً: التنسيق والخطوط والصور كلها داخله.
  * التصميم يتبع هوية مدونة abufaisal.info (ثيم rihla): ورق دافئ، حبر داكن،
- * طوبي للتمييز، وخط Tajawal للعربية وNewsreader المائل للإنجليزية.
+ * طوبي للتمييز، وخط IBM Plex Sans Arabic للعربية واللاتينية.
  */
 @Singleton
 class MagazineBuilder @Inject constructor(
@@ -240,7 +240,11 @@ class MagazineBuilder @Inject constructor(
         Mood.SAD -> "#6E8CA8"
     }
 
-    /** الخطوط تُقرأ من الأصول وتُدمج base64 حتى يعمل الملف بلا إنترنت. */
+    /**
+     * الخطوط تُقرأ من الأصول وتُدمج base64 حتى يعمل الملف بلا إنترنت.
+     * وكل ملف يعلن نطاقه (unicode-range): بلا هذا يستعمل المتصفح وجهاً واحداً فقط
+     * وتظهر الحروف الخارجة عنه بخط النظام — وهو ما كان يفسد مظهر المجلة.
+     */
     private fun fontFaces(): String {
         val assets = context.assets
         val faces = assets.list("export/fonts").orEmpty().filter { it.endsWith(".woff2") }
@@ -248,23 +252,18 @@ class MagazineBuilder @Inject constructor(
 
         val builder = StringBuilder()
         faces.forEach { name ->
-            val family = when {
-                name.startsWith("Tajawal", ignoreCase = true) -> "Tajawal"
-                name.startsWith("Newsreader", ignoreCase = true) -> "Newsreader"
-                else -> return@forEach
-            }
-            val weight = if (name.contains("-800-")) "800" else if (name.contains("-700-")) "700" else "400"
-            val style = if (name.contains("italic")) "italic" else "normal"
+            val weight = if (name.contains("-600")) "600" else "400"
+            val range = if (name.contains("arabic")) ARABIC_RANGE else LATIN_RANGE
             val data = runCatching {
                 assets.open("export/fonts/$name").use { input ->
                     Base64.encodeToString(input.readBytes(), Base64.NO_WRAP)
                 }
             }.getOrNull() ?: return@forEach
 
-            builder.append("@font-face{font-family:'").append(family)
-                .append("';font-style:").append(style)
-                .append(";font-weight:").append(weight)
-                .append(";font-display:swap;src:url(data:font/woff2;base64,")
+            builder.append("@font-face{font-family:'").append(FAMILY)
+                .append("';font-style:normal;font-weight:").append(weight)
+                .append(";font-display:swap;unicode-range:").append(range)
+                .append(";src:url(data:font/woff2;base64,")
                 .append(data).append(") format('woff2');}")
         }
         return builder.toString()
@@ -278,4 +277,13 @@ class MagazineBuilder @Inject constructor(
         .replace("<", "&lt;")
         .replace(">", "&gt;")
         .replace("\"", "&quot;")
+
+    private companion object {
+        /** خط واحد في كل مكان: IBM Plex Sans Arabic (رخصة OFL). */
+        const val FAMILY = "IBM Plex Sans Arabic"
+        const val ARABIC_RANGE = "U+0600-06FF, U+0750-077F, U+0870-088E, U+0898-08E1, " +
+            "U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFF"
+        const val LATIN_RANGE = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, " +
+            "U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+    }
 }

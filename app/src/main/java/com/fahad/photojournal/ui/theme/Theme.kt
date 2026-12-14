@@ -23,12 +23,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import com.fahad.photojournal.R
 import com.fahad.photojournal.domain.model.Mood
 import kotlin.math.PI
 
@@ -217,11 +219,21 @@ private val PhotoShapes = Shapes(
 // ---------- الخطوط ----------
 
 /**
+ * خط واحد في كل التطبيق: IBM Plex Sans Arabic (رخصة OFL).
+ * الملفات مدموجة (عربي + لاتيني) في كل وزن، فلا يقفز حرف إلى خط النظام.
+ */
+private val Arabic = FontFamily(
+    Font(R.font.ibm_plex_sans_arabic_regular, FontWeight.Normal),
+    Font(R.font.ibm_plex_sans_arabic_regular, FontWeight.Medium),
+    Font(R.font.ibm_plex_sans_arabic_semibold, FontWeight.SemiBold),
+    Font(R.font.ibm_plex_sans_arabic_bold, FontWeight.Bold),
+)
+private const val TRACKING = 0f
+
+/**
  * العربية حروف متصلة: تتبّع الحروف (tracking) يقطع الوصل ويفسد الكلمة،
  * لذلك نضبط صفراً في كل الأنماط ونبني التسلسل من الوزن والحجم وارتفاع السطر.
  */
-private val Arabic = FontFamily.Default
-private const val TRACKING = 0f
 
 object PhotoType {
     val largeTitle = TextStyle(

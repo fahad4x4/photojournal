@@ -12,7 +12,7 @@ import com.fahad.photojournal.data.location.LocationService
 import com.fahad.photojournal.data.media.LocalPhotoStore
 import com.fahad.photojournal.data.media.PhotoStore
 import com.fahad.photojournal.data.reminder.ReminderScheduler
-import com.fahad.photojournal.data.reminder.WorkManagerReminderScheduler
+import com.fahad.photojournal.data.reminder.AlarmReminderScheduler
 import com.fahad.photojournal.data.repository.EntryRepositoryImpl
 import com.fahad.photojournal.data.repository.TripRepositoryImpl
 import com.fahad.photojournal.data.settings.DataStoreSettingsRepository
@@ -52,7 +52,7 @@ abstract class BindingsModule {
 
     @Binds
     @Singleton
-    abstract fun bindReminderScheduler(impl: WorkManagerReminderScheduler): ReminderScheduler
+    abstract fun bindReminderScheduler(impl: AlarmReminderScheduler): ReminderScheduler
 
     @Binds
     @Singleton

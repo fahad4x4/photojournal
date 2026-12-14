@@ -54,7 +54,7 @@ fun PhotoJournalRoot(onRequestSetPin: () -> Unit = {}) {
             ) {
                 composable(Routes.Journal) {
                     HomeScreen(
-                        onAddEntry = { navController.navigate(Routes.editor()) },
+                        onAddEntry = { tripId -> navController.navigate(Routes.editor(tripId = tripId)) },
                         onOpenEntry = { id -> navController.navigate(Routes.detail(id)) },
                     )
                 }
@@ -88,6 +88,11 @@ fun PhotoJournalRoot(onRequestSetPin: () -> Unit = {}) {
                     route = Routes.Editor,
                     arguments = listOf(
                         navArgument("entryId") {
+                            type = NavType.LongType
+                            defaultValue = 0L
+                        },
+                        // ٠ = لم يُحدَّد نطاق (الانضمام التلقائي بحسب التاريخ)
+                        navArgument("tripId") {
                             type = NavType.LongType
                             defaultValue = 0L
                         },

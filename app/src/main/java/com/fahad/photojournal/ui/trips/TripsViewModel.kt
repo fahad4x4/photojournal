@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.fahad.photojournal.data.media.PhotoStore
 import com.fahad.photojournal.data.trips.TripScope
 import com.fahad.photojournal.domain.model.Trip
+import com.fahad.photojournal.domain.repository.EntryRepository
 import com.fahad.photojournal.domain.repository.TripRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
@@ -25,6 +26,7 @@ data class TripCard(
 @HiltViewModel
 class TripsViewModel @Inject constructor(
     private val repository: TripRepository,
+    private val entryRepository: EntryRepository,
     private val photoStore: PhotoStore,
     private val scope: TripScope,
 ) : ViewModel() {
@@ -71,7 +73,14 @@ class TripsViewModel @Inject constructor(
         }
     }
 
-    fun update(trip: Trip) = viewModelScope.launch { repository.update(trip) }
+    fun update(trip: Trip) = viewModelScope.launch {
+        val previousCover = repository.getTrip(trip.id)?.coverPhotoPath
+        repository.update(trip)
+        // الغطاء القديم يُمسح نهائياً إن اسْتُبدِل ولم يبقَ مستخدماً في ذكرى
+        if (previousCover != null && previousCover != trip.coverPhotoPath) {
+            deleteCoverIfUnused(previousCover)
+        }
+    }
 
     fun archive(trip: Trip, archived: Boolean = true) = viewModelScope.launch {
         repository.update(trip.copy(archived = archived))
@@ -79,7 +88,16 @@ class TripsViewModel @Inject constructor(
 
     fun delete(trip: Trip) = viewModelScope.launch {
         repository.delete(trip.id)
+        // الحذف نهائي: الملف لا يبقى يتيماً على الجهاز
+        trip.coverPhotoPath?.let { deleteCoverIfUnused(it) }
         scope.dropIfSelected(trip.id)
+    }
+
+    /** الصورة المشتركة مع ذكرى أخرى لا تُمحى، وإلا كسرنا تلك الذكرى. */
+    private suspend fun deleteCoverIfUnused(path: String) {
+        if (!entryRepository.isPhotoPathUsedElsewhere(path, excludeId = -1L)) {
+            photoStore.delete(path)
+        }
     }
 
     /** يحوّل صورة الغلاف المختارة إلى ملف داخل التطبيق. */

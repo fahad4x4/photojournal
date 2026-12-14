@@ -28,18 +28,19 @@ interface EntryDao {
     /**
      * بحث وتصفية في استعلام واحد: نص حر + مزاج + مدى تاريخ + مكان.
      * كل معيار اختياري، فيمكن تمرير null للتجاهله.
+     * ESCAPE ضروري: بلا تهرّب '%' يجعل كلمة البحث مطابقة لكل الصفوف.
      */
     @Query(
         """
         SELECT * FROM entries
         WHERE (:query = ''
-               OR title LIKE '%' || :query || '%'
-               OR IFNULL(note, '') LIKE '%' || :query || '%'
-               OR IFNULL(locationName, '') LIKE '%' || :query || '%')
+               OR title LIKE '%' || :query || '%' ESCAPE '\'
+               OR IFNULL(note, '') LIKE '%' || :query || '%' ESCAPE '\'
+               OR IFNULL(locationName, '') LIKE '%' || :query || '%' ESCAPE '\')
           AND (:mood IS NULL OR mood = :mood)
           AND (:fromDay IS NULL OR epochDay >= :fromDay)
           AND (:toDay IS NULL OR epochDay <= :toDay)
-          AND (:place = '' OR IFNULL(locationName, '') LIKE '%' || :place || '%')
+          AND (:place = '' OR IFNULL(locationName, '') LIKE '%' || :place || '%' ESCAPE '\')
           AND (tripId IS :tripId)
         ORDER BY epochDay DESC, createdAt DESC
         """
@@ -88,6 +89,10 @@ interface EntryDao {
 
     @Query("SELECT COUNT(*) FROM entries")
     suspend fun count(): Int
+
+    /** استبدال كامل عند الاستعادة: لا يحذف الملفات، فذلك مسؤولية مدير النسخ. */
+    @Query("DELETE FROM entries")
+    suspend fun clear()
 
     /**
      * هل تُستخدم هذه الصورة في أي ذكرى أخرى؟ يُستخدم عند الحذف بدل قراءة كل الصفوف

@@ -59,7 +59,10 @@ class HomeViewModel @Inject constructor(
             .map { it.query }
             .debounce { query -> if (query.isBlank()) 0L else DEBOUNCE_QUERY_MS }
             .distinctUntilChanged()
-        combine(queryDebounced, _filter, tripId) { _, filter, id -> filter to id }
+        combine(queryDebounced, _filter, tripId) { query, filter, id ->
+            // نص البحث المؤجَّل هو المصدر، وليس نص الحقل مباشرةً — وإلا أُعيد الاشتراك مع كل حرف
+            filter.copy(query = query) to id
+        }
             // نتيجة البحث تُعلَّق أثناء الكتابة حتى لا تختفي البطاقات كلَّ حرف (وميض)
             .flatMapLatest { (current, id) -> repository.observeFiltered(current, id) }
     }

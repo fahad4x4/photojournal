@@ -105,7 +105,7 @@ MIT — see [LICENSE](LICENSE). The app name and icons identify this project; fo
 
 ### Attribution
 
-- **Fonts** — the exported magazine uses **Tajawal** (Arabic) and **Newsreader** (Latin); both are licensed under the SIL Open Font License 1.1, and only the subsets needed for the document are embedded in it.
+- **Fonts** — the app and the exported magazine use **IBM Plex Sans Arabic** (Arabic + Latin), licensed under the SIL Open Font License 1.1. The app bundles the full faces; the magazine embeds only the subsets it needs. License text: [`docs/fonts/OFL.txt`](docs/fonts/OFL.txt).
 - **Map** — rendered with [MapLibre Native for Android](https://maplibre.org/) (BSD 2-Clause). Tiles and style come from [OpenFreeMap](https://openfreemap.org/) (MIT), and the map data is © OpenStreetMap contributors, available under the ODbL 1.0. The required attribution is shown on the map screen.
 
 ---
@@ -244,5 +244,5 @@ WHERE (:query = '' OR title LIKE … OR note LIKE … OR locationName LIKE …)
 
 ### الإسناد
 
-- **الخطوط** — تستخدم «المجلة» المصدَّرة **Tajawal** للعربية و**Newsreader** للإنجليزية، وكلاهما تحت رخصة SIL Open Font License 1.1، ولا تُضمَّن في الملف إلا المجموعة الفرعية اللازمة.
+- **الخطوط** — التطبيق و«المجلة» المصدَّرة يستخدمان **IBM Plex Sans Arabic** (عربي + لاتيني) تحت رخصة SIL Open Font License 1.1. التطبيق يحمل الأوزان كاملة، والمجلة لا تُضمّن إلا المجموعة الفرعية اللازمة. نص الرخصة: [`docs/fonts/OFL.txt`](docs/fonts/OFL.txt).
 - **الخريطة** — تُرسم بـ [MapLibre Native for Android](https://maplibre.org/) (رخصة BSD 2-Clause)، والبلاطات والنمط من [OpenFreeMap](https://openfreemap.org/) (رخصة MIT)، وبيانات الخريطة © مساهمو OpenStreetMap تحت رخصة ODbL 1.0. الإسناد المطلوب ظاهر على شاشة الخريطة.

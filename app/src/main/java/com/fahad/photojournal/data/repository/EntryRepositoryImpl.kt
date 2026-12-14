@@ -28,11 +28,11 @@ class EntryRepositoryImpl @Inject constructor(
 
     override fun observeFiltered(filter: EntryFilter, tripId: Long?): Flow<List<Entry>> =
         dao.observeFiltered(
-            query = filter.query.trim(),
+            query = filter.query.trim().escapeLike(),
             mood = filter.mood?.name,
             fromDay = filter.from?.toEpochDay(),
             toDay = filter.to?.toEpochDay(),
-            place = filter.place.trim(),
+            place = filter.place.trim().escapeLike(),
             tripId = tripId,
         ).map { rows -> rows.map(EntryEntity::toDomain) }
 
@@ -61,6 +61,10 @@ class EntryRepositoryImpl @Inject constructor(
 
     override suspend fun delete(id: Long) = dao.deleteById(id)
 }
+
+/** يهرّب محارف LIKE الخاصة، حتى يبقى '%' و'_' نصاً يبحث عنه المستخدم لا نمطاً. */
+private fun String.escapeLike(): String =
+    replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 private fun EntryEntity.toDomain(): Entry = Entry(
     id = id,

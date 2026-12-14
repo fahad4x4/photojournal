@@ -2,20 +2,26 @@ package com.fahad.photojournal.ui.lock
 
 import android.content.Context
 import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricPrompt
 import androidx.fragment.app.FragmentActivity
 import androidx.core.content.ContextCompat
 
-/** هل الجهاز يدعم بصمة يمكن استخدامها؟ */
-fun biometricAvailable(context: Context): Boolean {
-    val manager = BiometricManager.from(context)
-    return manager.canAuthenticate(BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS
-}
+/**
+ * القفل بمصادقة النظام: بصمة قوية أو رمز الجهاز نفسه.
+ * لا نصنع رمزاً خاصاً بالتطبيق ونخزّن بصمته، فرمز الجهاز يحرسه النظام
+ * ويتكفّل بحدّ المحاولات والتأخير التصاعدي بدلنا.
+ */
+private const val AUTHENTICATORS =
+    BiometricManager.Authenticators.BIOMETRIC_STRONG or
+        BiometricManager.Authenticators.DEVICE_CREDENTIAL
+
+/** هل الجهاز يقدر على المصادقة (بصمة أو قفل شاشة)؟ */
+fun biometricAvailable(context: Context): Boolean =
+    BiometricManager.from(context).canAuthenticate(AUTHENTICATORS) == BiometricManager.BIOMETRIC_SUCCESS
 
 /**
- * يفتح نافذة البصمة. النتيجة تُعاد في [onResult]، والحالة "لا بصمة مسجّلة"
- * تُعامَل كفشل حتى لا يبقى المستخدم محجوباً عن التطبيق.
+ * يفتح نافذة المصادقة. النتيجة تُعاد في [onResult]، وغياب أي وسيلة
+ * يُعامَل كفشل حتى لا يبقى المستخدم محجوباً عن التطبيق.
  */
 fun promptBiometric(
     activity: FragmentActivity,
@@ -28,17 +34,16 @@ fun promptBiometric(
         return
     }
 
-    val executor = ContextCompat.getMainExecutor(activity)
     val prompt = BiometricPrompt(
         activity,
-        executor,
+        ContextCompat.getMainExecutor(activity),
         object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                 onResult(true)
             }
 
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                // لا نُظهر خطأ للنظام عند إلغاء المستخدم؛ الواجهة تبقى على القفل
+                // إلغاء المستخدم أو فشل المحاولة: الواجهة تبقى على القفل، بلا رسالة نظام مزعجة
                 onResult(false)
             }
         },
@@ -48,8 +53,8 @@ fun promptBiometric(
         BiometricPrompt.PromptInfo.Builder()
             .setTitle(title)
             .setSubtitle(subtitle)
-            .setNegativeButtonText("إلغاء")
-            .setAllowedAuthenticators(BIOMETRIC_WEAK)
+            .setAllowedAuthenticators(AUTHENTICATORS)
+            // لا زر سلبي هنا: النظام يرسم خيار «استخدام رمز الجهاز» بنفسه
             .build(),
     )
 }

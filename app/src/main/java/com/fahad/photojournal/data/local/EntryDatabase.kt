@@ -6,7 +6,11 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [EntryEntity::class, TripEntity::class], version = 2, exportSchema = false)
+/**
+ * exportSchema = true: كل ترقية تُولّد مخططاً في app/schemas يُراجع ويُقارن،
+ * فتصبح الترقية المستقبلية قابلة للتحقق بدل أن تُختبر على بيانات المستخدم.
+ */
+@Database(entities = [EntryEntity::class, TripEntity::class], version = 2, exportSchema = true)
 @TypeConverters(Converters::class)
 abstract class EntryDatabase : RoomDatabase() {
     abstract fun entryDao(): EntryDao

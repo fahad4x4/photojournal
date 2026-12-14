@@ -160,11 +160,20 @@ fun PinLockScreen(
                 if (pin.length < 8) {
                     pin += digit
                     error = null
-                    if (pin.length >= 4) submit(pin)
                 }
             },
             onDelete = { pin = pin.dropLast(1) },
             onBiometric = if (useBiometric) onUseBiometric else null,
+        )
+
+        Spacer(Modifier.height(18.dp))
+        // إرسال بزر صريح: الإرسال التلقائي عند الرقم الرابع كان يجعل أي رمز أطول من ٤ مستحيلاً
+        PillButton(
+            text = stringResource(R.string.lock_unlock),
+            onClick = { submit(pin) },
+            enabled = pin.length >= 4 && !checking,
+            modifier = Modifier.fillMaxWidth(),
+            fillWidth = true,
         )
 
         Spacer(Modifier.weight(1f))

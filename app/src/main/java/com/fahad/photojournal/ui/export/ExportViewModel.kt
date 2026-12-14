@@ -62,10 +62,16 @@ class ExportViewModel @Inject constructor(
         viewModelScope.launch {
             tripRepository.observeTrips().collect { trips ->
                 _state.update { current ->
+                    // النطاق المختار قد يزول (حذف رحلة، أو استعادة نسخة تُعيد المعرّفات)،
+                    // فنبقى معلّقين بمعرّف ميت وتظهر الورقة فارغة. نصحّح الانتماء هنا.
+                    val stillThere = trips.any { it.id == current.tripId }
                     current.copy(
                         trips = trips,
-                        // الافتراضي: الرحلة الجارية، وإلا الأولى
-                        tripId = current.tripId ?: trips.firstOrNull { !it.archived }?.id,
+                        tripId = if (stillThere) {
+                            current.tripId
+                        } else {
+                            trips.firstOrNull { !it.archived }?.id ?: trips.firstOrNull()?.id
+                        },
                     )
                 }
                 reload()

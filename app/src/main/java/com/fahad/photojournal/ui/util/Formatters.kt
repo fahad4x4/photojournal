@@ -11,6 +11,7 @@ object Dates {
     private val fullFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", arabic)
     private val shortFormatter = DateTimeFormatter.ofPattern("d MMM", arabic)
     private val dayYearFormatter = DateTimeFormatter.ofPattern("d MMMM", arabic)
+    private val dayFormatter = DateTimeFormatter.ofPattern("d", arabic)
 
     fun full(date: LocalDate): String = date.format(fullFormatter)
 
@@ -27,7 +28,7 @@ object Dates {
     fun range(start: LocalDate, end: LocalDate): String = when {
         start == end -> full(start)
         start.year == end.year && start.month == end.month ->
-            "${start.dayOfMonth} – ${full(end)}"
+            "${start.format(dayFormatter)} – ${full(end)}"
 
         start.year == end.year ->
             "${start.format(shortFormatter)} – ${full(end)}"
@@ -39,10 +40,11 @@ object Dates {
 /** أجزاء التاريخ وأسماء الشهور بالعربية — تُستخدم في المجلة المصدَّرة. */
 private val monthFormatter = DateTimeFormatter.ofPattern("MMMM", Locale.forLanguageTag("ar"))
 private val monthYearFormatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("ar"))
+private val magazineDayFormatter = DateTimeFormatter.ofPattern("d", Locale.forLanguageTag("ar"))
 
 fun Dates.monthName(date: LocalDate): String = date.format(monthFormatter)
 
-fun Dates.dayNumber(date: LocalDate): String = date.dayOfMonth.toString()
+fun Dates.dayNumber(date: LocalDate): String = date.format(magazineDayFormatter)
 
 fun Dates.monthTitle(month: java.time.YearMonth): String = month.format(monthYearFormatter)
 

@@ -15,9 +15,11 @@ import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
@@ -47,7 +49,7 @@ class DataStoreSettingsRepository @Inject constructor(
             themeMode = prefs[KEY_THEME]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
                 ?: ThemeMode.SYSTEM,
             reminderEnabled = prefs[KEY_REMINDER_ENABLED] ?: false,
-            reminderHour = prefs[KEY_REMINDER_HOUR] ?: 21,
+            reminderHour = prefs[KEY_REMINDER_HOUR] ?: 16,
             reminderMinute = prefs[KEY_REMINDER_MINUTE] ?: 0,
             lockType = prefs[KEY_LOCK_TYPE]?.let { runCatching { LockType.valueOf(it) }.getOrNull() }
                 ?: LockType.NONE,
@@ -80,7 +82,8 @@ class DataStoreSettingsRepository @Inject constructor(
 
     override suspend fun setPin(pin: String) {
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
-        val hash = hash(pin, salt)
+        // ١٢٠ ألف دورة PBKDF2 تحبس الخيط الرئيسي ثوانٍ؛ تُنفَّذ على خيط حسابي
+        val hash = withContext(Dispatchers.Default) { hash(pin, salt) }
         context.dataStore.edit {
             it[KEY_PIN_SALT] = Base64.encodeToString(salt, Base64.NO_WRAP)
             it[KEY_PIN_HASH] = Base64.encodeToString(hash, Base64.NO_WRAP)
@@ -96,7 +99,7 @@ class DataStoreSettingsRepository @Inject constructor(
         val prefs = context.dataStore.data.first()
         val salt = prefs[KEY_PIN_SALT]?.let { Base64.decode(it, Base64.NO_WRAP) } ?: return false
         val expected = prefs[KEY_PIN_HASH]?.let { Base64.decode(it, Base64.NO_WRAP) } ?: return false
-        return hash(pin, salt).contentEquals(expected)
+        return withContext(Dispatchers.Default) { hash(pin, salt) }.contentEquals(expected)
     }
 
     override suspend fun clearPin() {
