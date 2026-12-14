@@ -18,13 +18,16 @@
 
 ## لقطات الشاشة · Screenshots
 
-> اللقطات قيد الالتقاط. مكانها [`docs/screenshots/`](docs/screenshots/) والأسماء المتفق عليها:
-> `home.png` · `editor.png` · `calendar.png` · `stats.png` · `map.png` · `magazine.png` —
-> دليل الالتقاط في [`docs/screenshots/README.md`](docs/screenshots/README.md).
->
-> *Screenshots are still being captured. They live in [`docs/screenshots/`](docs/screenshots/) under the names
-> `home.png`, `editor.png`, `calendar.png`, `stats.png`, `map.png`, `magazine.png` — see the capture guide in
-> [`docs/screenshots/README.md`](docs/screenshots/README.md).*
+من نسخة تصحيح على Motorola Edge 20 Pro (Android 13) ببيانات تجريبية — بلا أي بيانات مستخدم حقيقية.
+دليل الالتقاط في [`docs/screenshots/README.md`](docs/screenshots/README.md).
+
+*Captured on a debug build (Motorola Edge 20 Pro, Android 13) with sample data — no real user data.*
+
+| | |
+|---|---|
+| ![الرئيسية](docs/screenshots/home.png) **الرئيسية** — شبكة الذكريات ورفّ الرحلات | ![المحرّر](docs/screenshots/editor.png) **المحرّر** — صورة وعنوان ومزاج وتاريخ |
+| ![التقويم](docs/screenshots/calendar.png) **التقويم** — الشهر بمصغّرات الأيام | ![الإحصائيات](docs/screenshots/stats.png) **الإحصائيات** — السلاسل وتوزيع المزاج والنشاط |
+| ![الخريطة](docs/screenshots/map.png) **الخريطة** — دبابيس الصور ومسار الرحلة وإسناد OpenStreetMap | ![المجلة](docs/screenshots/magazine.png) **المجلة** — غلاف ملف HTML المصدَّر |
 
 ---
 
